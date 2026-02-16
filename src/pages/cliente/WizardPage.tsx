@@ -1,0 +1,134 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { WizardLayout } from '../../components/wizard/WizardLayout';
+import { StepPersonalData } from '../../components/wizard/StepPersonalData';
+import { StepSituation } from '../../components/wizard/StepSituation';
+import { StepBackground } from '../../components/wizard/StepBackground';
+import { clientService } from '../../services/clientService';
+import { useAuth } from '../../hooks/useAuth';
+import { useClientProfile } from '../../hooks/useClients';
+import { Loader2 } from 'lucide-react';
+import { Alert } from '../../components/ui/Alert';
+
+const STEPS = [
+  { id: 'personal', title: 'Datos Personales', formId: 'step-personal-data' },
+  { id: 'situation', title: 'Situación en España', formId: 'step-situation' },
+  { id: 'background', title: 'Antecedentes', formId: 'step-background' },
+] as const;
+
+export const WizardPage = () => {
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const { data: client, isLoading: isClientLoading } = useClientProfile();
+  const [currentStep, setCurrentStep] = useState(1);
+  const [formData, setFormData] = useState<Record<string, unknown>>({
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    email: user?.email || '',
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Si el cliente ya está en un estado avanzado, redirigir al dashboard
+    if (client && client.status !== 'Registro incompleto') {
+      navigate('/cliente/dashboard', { replace: true });
+    }
+  }, [client, navigate]);
+
+  if (isClientLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  const handleNextStep = async (data: Record<string, unknown>) => {
+    const updatedData = { ...formData, ...data };
+    setFormData(updatedData);
+    setError(null);
+    
+    if (currentStep < STEPS.length) {
+      setCurrentStep((prev) => prev + 1);
+    } else {
+      // Confirmación antes de enviar
+      const isConfirmed = window.confirm("¿Estás seguro de que deseas enviar el formulario? Esta acción iniciará tu proceso de regularización.");
+      
+      if (!isConfirmed) {
+        console.log("Envío de formulario cancelado por el usuario.");
+        return;
+      }
+
+      console.log("Enviando formulario de registro (Wizard)...", updatedData);
+      
+      try {
+        setIsSubmitting(true);
+        
+        // Aseguramos que el email sea el del usuario logueado
+        const finalData = {
+          ...updatedData,
+          email: user?.email,
+        };
+
+        if (!client) {
+          // Registro inicial por primera vez
+          await clientService.createClient(finalData);
+        } else {
+          // Actualización de datos existentes
+          await clientService.updateClient(client.id, finalData);
+        }
+        
+        navigate('/cliente/dashboard');
+      } catch (err: any) {
+        console.error('Error submitting wizard:', err);
+        setError(err.message || 'Ha ocurrido un error al guardar los datos');
+      } finally {
+        setIsSubmitting(false);
+      }
+    }
+  };
+
+  const handleBack = () => {
+    setError(null);
+    if (currentStep > 1) {
+      setCurrentStep((prev) => prev - 1);
+    }
+  };
+
+  const renderStep = () => {
+    switch (currentStep) {
+      case 1:
+        return <StepPersonalData defaultValues={formData} onSubmit={handleNextStep} />;
+      case 2:
+        return <StepSituation defaultValues={formData} onSubmit={handleNextStep} />;
+      case 3:
+        return <StepBackground defaultValues={formData} onSubmit={handleNextStep} />;
+      default:
+        return null;
+    }
+  };
+
+  const currentStepInfo = STEPS[currentStep - 1];
+
+  return (
+    <WizardLayout
+      title={currentStepInfo.title}
+      currentStep={currentStep}
+      totalSteps={STEPS.length}
+      steps={STEPS.map(s => s.title)}
+      onBack={handleBack}
+      formId={currentStepInfo.formId}
+      isLoading={isSubmitting}
+    >
+      <div className="wizard-step-container">
+        {error && (
+          <Alert variant="error" className="mb-6" title="Error de validación">
+            {error}
+          </Alert>
+        )}
+        {renderStep()}
+      </div>
+    </WizardLayout>
+  );
+};
