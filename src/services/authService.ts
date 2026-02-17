@@ -4,8 +4,7 @@ import { storage, STORAGE_KEYS } from '../utils/storage';
 
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
-    const data = await api.post<{ user: User; token: string }>('/auth/login', credentials) as any;
-    // Con el interceptor, 'data' es directamente el objeto que contiene 'user' y 'token'
+    const data = await api.post<{ user: User; token: string }>('/auth/login', credentials) as unknown as { user: User; token: string };
     if (data && data.token) {
       storage.set(STORAGE_KEYS.TOKEN, data.token);
       storage.set(STORAGE_KEYS.USER, data.user);
@@ -14,7 +13,7 @@ export const authService = {
   },
 
   register: async (userData: Partial<User & { password: string }>): Promise<AuthResponse> => {
-    const data = await api.post<{ user: User; token: string }>('/auth/register', userData) as any;
+    const data = await api.post<{ user: User; token: string }>('/auth/register', userData) as unknown as { user: User; token: string };
     if (data && data.token) {
       storage.set(STORAGE_KEYS.TOKEN, data.token);
       storage.set(STORAGE_KEYS.USER, data.user);
@@ -23,7 +22,7 @@ export const authService = {
   },
 
   loginWithGoogle: async (idToken: string): Promise<AuthResponse> => {
-    const data = await api.post<{ user: User; token: string }>('/auth/google-login', { token: idToken }) as any;
+    const data = await api.post<{ user: User; token: string }>('/auth/google', { idToken }) as unknown as { user: User; token: string };
     if (data && data.token) {
       storage.set(STORAGE_KEYS.TOKEN, data.token);
       storage.set(STORAGE_KEYS.USER, data.user);

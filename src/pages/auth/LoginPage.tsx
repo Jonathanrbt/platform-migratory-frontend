@@ -3,9 +3,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { GoogleLogin, type CredentialResponse } from '@react-oauth/google';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../hooks/useAuth';
+import type { User } from '../../types/auth';
 
 const loginSchema = z.object({
   email: z.string().email('Correo electrónico inválido'),
@@ -14,14 +16,8 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-const GoogleIcon = () => (
-  <svg className="mr-2 h-4 w-4" aria-hidden="true" focusable="false" data-prefix="fab" data-icon="google" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 488 512">
-    <path fill="currentColor" d="M488 261.8C488 403.3 391.1 504 248 504 110.8 504 0 393.2 0 256S110.8 8 248 8c66.8 0 123 24.5 166.3 64.9l-67.5 64.9C258.5 52.6 94.3 116.6 94.3 256c0 86.5 69.1 156.6 153.7 156.6 98.2 0 135-70.4 140.8-106.9H248v-85.3h236.1c2.3 12.7 3.9 24.9 3.9 41.4z"></path>
-  </svg>
-);
-
 export const LoginPage = () => {
-  const { login, isAuthenticated, user } = useAuth();
+  const { login, loginWithGoogle, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
@@ -49,15 +45,31 @@ export const LoginPage = () => {
     try {
       setError(null);
       const loggedUser = await login(data);
-      
-      const redirectPath = from === '/' 
-        ? (loggedUser.role === 'Abogado' || loggedUser.role === 'admin' ? '/abogado/dashboard' : '/cliente/dashboard')
-        : from;
-        
-      navigate(redirectPath, { replace: true });
+      handleRedirect(loggedUser);
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       setError(error.response?.data?.message || 'Credenciales incorrectas');
+    }
+  };
+
+  const handleRedirect = (loggedUser: User) => {
+    const redirectPath = from === '/' 
+      ? (loggedUser.role === 'Abogado' || loggedUser.role === 'admin' ? '/abogado/dashboard' : '/cliente/dashboard')
+      : from;
+      
+    navigate(redirectPath, { replace: true });
+  };
+
+  const handleGoogleSuccess = async (credentialResponse: CredentialResponse) => {
+    try {
+      setError(null);
+      if (credentialResponse.credential) {
+        const loggedUser = await loginWithGoogle(credentialResponse.credential);
+        handleRedirect(loggedUser);
+      }
+    } catch (err: unknown) {
+      const error = err as { response?: { data?: { message?: string } } };
+      setError(error.response?.data?.message || 'Error al iniciar sesión con Google');
     }
   };
 
@@ -121,10 +133,16 @@ export const LoginPage = () => {
         </div>
       </div>
 
-      <Button variant="secondary" className="w-full" type="button">
-        <GoogleIcon />
-        Google
-      </Button>
+      <div className="flex justify-center w-full">
+        <GoogleLogin
+          onSuccess={handleGoogleSuccess}
+          onError={() => setError('Error al iniciar sesión con Google')}
+          theme="outline"
+          width="320"
+          text="signin_with"
+          shape="rectangular"
+        />
+      </div>
 
       <p className="text-center text-sm text-gray-600">
         ¿No tienes una cuenta?{' '}
