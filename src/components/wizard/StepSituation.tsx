@@ -1,0 +1,107 @@
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { Input } from '../ui/Input';
+import { Alert } from '../ui/Alert';
+
+const situationSchema = z.object({
+  entryDate: z.string().min(1, "La fecha de entrada es requerida"),
+  entryWay: z.enum(["Aérea", "Terrestre", "Marítima"]),
+  stayDuration: z.string().min(1, "Campo requerido"),
+  isRegisteredInTownHall: z.enum(["Sí", "No"]),
+  townHallRegistrationDate: z.string().optional(),
+}).refine((data) => {
+  if (data.isRegisteredInTownHall === 'Sí' && !data.townHallRegistrationDate) return false;
+  return true;
+}, {
+  message: "La fecha de empadronamiento es requerida",
+  path: ["townHallRegistrationDate"]
+});
+
+type SituationForm = z.infer<typeof situationSchema>;
+
+interface StepSituationProps {
+  defaultValues?: Partial<SituationForm>;
+  onSubmit: (data: SituationForm) => void;
+}
+
+export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) => {
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<SituationForm>({
+    resolver: zodResolver(situationSchema),
+    defaultValues: {
+      isRegisteredInTownHall: defaultValues?.isRegisteredInTownHall || 'No',
+      ...defaultValues
+    },
+  });
+
+  const entryDate = watch("entryDate");
+  const isRegistered = watch("isRegisteredInTownHall");
+
+  // Regla Legal: Fecha de entrada > 31/12/2025
+  const showLegalWarning = entryDate && new Date(entryDate) > new Date('2025-12-31');
+
+  return (
+    <form id="step-situation" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      {showLegalWarning && (
+        <Alert variant="warning">
+          <p className="font-semibold">Nota Importante (Regla Legal 2026):</p>
+          <p>Al haber ingresado a España después del 31/12/2025, tu solicitud se procesará bajo los nuevos criterios de regularización. Esto podría resultar en un estatus de "Rechazado (Regla Legal)".</p>
+        </Alert>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <Input 
+          label="Fecha de Entrada en España" 
+          type="date"
+          {...register("entryDate")} 
+          error={errors.entryDate?.message}
+        />
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">Vía de Entrada</label>
+          <select 
+            {...register("entryWay")}
+            className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+          >
+            <option value="">Selecciona una opción</option>
+            <option value="Aérea">Aérea</option>
+            <option value="Terrestre">Terrestre</option>
+            <option value="Marítima">Marítima</option>
+          </select>
+          {errors.entryWay && <span className="text-sm text-error">{errors.entryWay.message}</span>}
+        </div>
+
+        <Input 
+          label="Tiempo de Estancia" 
+          placeholder="Ej: 2 años y 4 meses" 
+          {...register("stayDuration")} 
+          error={errors.stayDuration?.message}
+        />
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">¿Estás empadronado/a?</label>
+          <div className="flex items-center space-x-4 h-10">
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input type="radio" value="Sí" {...register("isRegisteredInTownHall")} className="text-primary focus:ring-primary" />
+              <span>Sí</span>
+            </label>
+            <label className="flex items-center space-x-2 cursor-pointer">
+              <input type="radio" value="No" {...register("isRegisteredInTownHall")} className="text-primary focus:ring-primary" />
+              <span>No</span>
+            </label>
+          </div>
+          {errors.isRegisteredInTownHall && <span className="text-sm text-error">{errors.isRegisteredInTownHall.message}</span>}
+        </div>
+
+        {isRegistered === 'Sí' && (
+          <Input 
+            label="Fecha de Empadronamiento" 
+            type="date"
+            {...register("townHallRegistrationDate")} 
+            error={errors.townHallRegistrationDate?.message}
+          />
+        )}
+      </div>
+    </form>
+  );
+};

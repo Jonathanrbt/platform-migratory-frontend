@@ -1,0 +1,134 @@
+import { z } from 'zod';
+import { api } from './api';
+import type { Client, Note, ClientStatus, Sexo, EstadoCivil, EntryWay, YesNo } from '../types/client';
+import { storage, STORAGE_KEYS } from '../utils/storage';
+import type { User } from '../types/auth';
+
+const calcularEdad = (fecha: string) => {
+  const hoy = new Date();
+  const cumple = new Date(fecha);
+  let edad = hoy.getFullYear() - cumple.getFullYear();
+  const m = hoy.getMonth() - cumple.getMonth();
+  if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) {
+    edad--;
+  }
+  return edad;
+};
+
+const clientUpdateSchema = z.object({
+  // Paso 1: Datos Personales y Contacto
+  firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres").optional(),
+  lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres").optional(),
+  fechaNacimiento: z.string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener el formato AAAA-MM-DD")
+    .refine(val => calcularEdad(val) >= 18, "Debes ser mayor de 18 años")
+    .optional(),
+  nacionalidad: z.string().min(2, "La nacionalidad es requerida").optional(),
+  countryOfBirth: z.string().min(2, "El país de nacimiento es requerido").optional(),
+  sexo: z.enum(['Masculino', 'Femenino', 'Otro'] as [Sexo, ...Sexo[]]).optional(),
+  estadoCivil: z.enum(['Soltero/a', 'Casado/a', 'Divorciado/a', 'Viudo/a', 'Pareja de hecho'] as [EstadoCivil, ...EstadoCivil[]]).optional(),
+  email: z.string().email("Email inválido").optional(),
+  phone: z.string().min(7, "El teléfono debe tener al menos 7 caracteres").optional(),
+  direccion: z.string().min(5, "La dirección debe tener al menos 5 caracteres").optional(),
+  province: z.string().min(2, "La provincia es requerida").optional(),
+  municipality: z.string().min(2, "El municipio es requerido").optional(),
+
+  // Paso 2: Situación en España
+  entryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Formato AAAA-MM-DD").optional(),
+  entryWay: z.enum(['Aérea', 'Terrestre', 'Marítima'] as [EntryWay, ...EntryWay[]]).optional(),
+  stayDuration: z.string().optional(),
+  isRegisteredInTownHall: z.enum(['Sí', 'No'] as [YesNo, ...YesNo[]]).optional(),
+  townHallRegistrationDate: z.string().optional(),
+
+  // Paso 3: Antecedentes
+  hasCriminalRecord: z.enum(['Sí', 'No'] as [YesNo, ...YesNo[]]).optional(),
+  criminalRecordCountry: z.string().optional(),
+  criminalRecordDate: z.string().optional(),
+  
+  status: z.custom<ClientStatus>().optional(),
+}).refine((data) => {
+  if (data.hasCriminalRecord === 'Sí' && !data.criminalRecordCountry) return false;
+  return true;
+}, {
+  message: "El país de los antecedentes es requerido si seleccionó 'Sí'",
+  path: ["criminalRecordCountry"]
+});
+
+export interface ClientsResponse {
+  clients: Client[];
+  total: number;
+  page: number;
+}
+
+export const clientService = {
+  getClients: async (page = 1, limit = 20, search = ''): Promise<ClientsResponse> => {
+    const data = await api.get<{ clients: Client[], total: number }>('/clients', {
+      params: { page, limit, search }
+    }) as any;
+    return {
+      clients: data.clients,
+      total: data.total,
+      page
+    };
+  },
+
+  getClientById: async (id: string): Promise<Client> => {
+    const data = await api.get<{ client: Client }>(`/clients/${id}`) as any;
+    return data.client;
+  },
+
+  getProfile: async (): Promise<Client> => {
+    const data = await api.get<{ client: Client }>('/clients/profile') as any;
+    return data.client;
+  },
+
+  createClient: async (clientData: Partial<Client>): Promise<Client> => {
+    const data = await api.post<{ client: Client }>('/clients', clientData) as any;
+    return data.client;
+  },
+
+  updateClient: async (id: string, clientData: Partial<Client>): Promise<Client> => {
+    // 1. Validar datos con Zod
+    const validation = clientUpdateSchema.safeParse(clientData);
+    if (!validation.success) {
+      const errorMsg = validation.error.issues.map((e: any) => e.message).join(", ");
+      throw new Error(`Datos inválidos: ${errorMsg}`);
+    }
+
+    // 2. Verificar permisos y estado (Reglas de Negocio)
+    const currentUser = storage.get<User>(STORAGE_KEYS.USER);
+    
+    if (currentUser?.role === 'Cliente') {
+      if (id !== currentUser.clientId && id !== currentUser.id) {
+        throw new Error("No tienes permiso para editar este perfil.");
+      }
+    }
+
+    try {
+      const data = await api.put<{ client: Client }>(`/clients/${id}`, validation.data) as any;
+      return data.client;
+    } catch (error: any) {
+      if (error.response?.status === 403) {
+        if (currentUser?.role === 'Cliente') {
+          throw new Error("No puedes editar tu perfil ya que se encuentra en revisión o ha sido procesado.");
+        }
+        throw new Error("No tienes permisos para realizar esta acción.");
+      }
+      throw error;
+    }
+  },
+
+  archiveClient: async (id: string): Promise<void> => {
+    await api.delete(`/clients/${id}`);
+  },
+
+  getNotes: async (clientId: string): Promise<Note[]> => {
+    const data = await api.get<Note[]>(`/clients/${clientId}/notes`) as any;
+    return data;
+  },
+
+  createNote: async (clientId: string, noteData: Partial<Note>): Promise<Note> => {
+    const data = await api.post<Note>(`/clients/${clientId}/notes`, noteData) as any;
+    return data;
+  }
+};
