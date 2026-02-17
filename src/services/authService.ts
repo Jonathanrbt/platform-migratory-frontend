@@ -30,6 +30,25 @@ export const authService = {
     return { status: 'success', data } as AuthResponse;
   },
 
+  completeProfile: async (profileData: { documentType: string; documentNumber: string }): Promise<AuthResponse> => {
+    const response = await api.patch<{ user: User }>('/auth/complete-profile', profileData) as unknown as { user: User };
+    
+    // Actualizar el usuario almacenado manteniendo los datos existentes
+    const currentUser = storage.get<User>(STORAGE_KEYS.USER);
+    if (currentUser) {
+      const updatedUser = { ...currentUser, ...response.user };
+      storage.set(STORAGE_KEYS.USER, updatedUser);
+    }
+    
+    return { 
+      status: 'success', 
+      data: { 
+        user: response.user, 
+        token: storage.get<string>(STORAGE_KEYS.TOKEN) || '' 
+      } 
+    } as AuthResponse;
+  },
+
   logout: () => {
     storage.remove(STORAGE_KEYS.TOKEN);
     storage.remove(STORAGE_KEYS.USER);

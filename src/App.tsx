@@ -10,6 +10,7 @@ import { Loader2 } from 'lucide-react';
 // Lazy load pages
 const LoginPage = lazy(() => import('./pages/auth/LoginPage').then(m => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then(m => ({ default: m.RegisterPage })));
+const CompleteProfilePage = lazy(() => import('./pages/auth/CompleteProfilePage').then(m => ({ default: m.CompleteProfilePage })));
 const ClientDashboard = lazy(() => import('./pages/cliente/DashboardPage').then(m => ({ default: m.ClientDashboard })));
 const WizardPage = lazy(() => import('./pages/cliente/WizardPage').then(m => ({ default: m.WizardPage })));
 const DocumentsPage = lazy(() => import('./pages/cliente/DocumentsPage').then(m => ({ default: m.DocumentsPage })));
@@ -46,6 +47,7 @@ function App() {
               <Route path="/auth" element={<AuthLayout />}>
                 <Route path="login" element={<LoginPage />} />
                 <Route path="register" element={<RegisterPage />} />
+                <Route path="complete-profile" element={<CompleteProfilePage />} />
               </Route>
 
               {/* Client Routes */}

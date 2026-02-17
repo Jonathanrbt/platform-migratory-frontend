@@ -27,6 +27,21 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     return <Navigate to="/auth/login" state={{ from: location }} replace />;
   }
 
+  // Verificar si el perfil está incompleto
+  const isProfileIncomplete = !user?.documentType || !user?.documentNumber;
+  const isAtCompleteProfilePage = location.pathname === '/auth/complete-profile';
+
+  if (isProfileIncomplete && !isAtCompleteProfilePage) {
+    // Si el perfil está incompleto y no está en la página de completar, redirigir allí
+    return <Navigate to="/auth/complete-profile" replace />;
+  }
+
+  if (!isProfileIncomplete && isAtCompleteProfilePage) {
+    // Si el perfil ya está completo y está intentando ir a la página de completar, redirigir al dashboard
+    const redirectPath = (user?.role === 'Abogado' || user?.role === 'admin') ? '/abogado/dashboard' : '/cliente/dashboard';
+    return <Navigate to={redirectPath} replace />;
+  }
+
   if (allowedRoles && user && !allowedRoles.includes(user.role)) {
     // Redirect to their respective dashboard if they don't have access
     const redirectPath = (user.role === 'Abogado' || user.role === 'admin') ? '/abogado/dashboard' : '/cliente/dashboard';

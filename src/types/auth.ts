@@ -8,6 +8,8 @@ export interface User {
   role: UserRole;
   clientId?: string; // ID of the associated client record if applicable
   avatar?: string;
+  documentType?: string;
+  documentNumber?: string;
 }
 
 export interface AuthResponse {
