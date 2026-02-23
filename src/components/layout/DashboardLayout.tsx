@@ -31,6 +31,7 @@ export const DashboardLayout = () => {
   const clientLinks = [
     { icon: LayoutDashboard, label: 'Dashboard', to: '/cliente/dashboard' },
     { icon: FileText, label: 'Mi Solicitud', to: '/cliente/wizard' },
+    { icon: Users, label: 'Grupo Familiar', to: '/cliente/grupo-familiar' },
     { icon: Files, label: 'Documentos', to: '/cliente/documentos' },
   ];
 

@@ -13,6 +13,7 @@ const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then(m => ({
 const CompleteProfilePage = lazy(() => import('./pages/auth/CompleteProfilePage').then(m => ({ default: m.CompleteProfilePage })));
 const ClientDashboard = lazy(() => import('./pages/cliente/DashboardPage').then(m => ({ default: m.ClientDashboard })));
 const WizardPage = lazy(() => import('./pages/cliente/WizardPage').then(m => ({ default: m.WizardPage })));
+const FamilyGroupPage = lazy(() => import('./pages/cliente/FamilyGroupPage').then(m => ({ default: m.FamilyGroupPage })));
 const DocumentsPage = lazy(() => import('./pages/cliente/DocumentsPage').then(m => ({ default: m.DocumentsPage })));
 const LawyerDashboard = lazy(() => import('./pages/abogado/DashboardPage').then(m => ({ default: m.LawyerDashboard })));
 const ExpedientePage = lazy(() => import('./pages/abogado/ExpedientePage').then(m => ({ default: m.ExpedientePage })));
@@ -61,6 +62,7 @@ function App() {
               >
                 <Route path="dashboard" element={<ClientDashboard />} />
                 <Route path="wizard" element={<WizardPage />} />
+                <Route path="grupo-familiar" element={<FamilyGroupPage />} />
                 <Route path="documentos" element={<DocumentsPage />} />
               </Route>
 

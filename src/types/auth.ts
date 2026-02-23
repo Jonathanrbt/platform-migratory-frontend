@@ -10,6 +10,8 @@ export interface User {
   avatar?: string;
   documentType?: string;
   documentNumber?: string;
+  familyId?: string | null;
+  documentsUploaded?: boolean;
 }
 
 export interface AuthResponse {

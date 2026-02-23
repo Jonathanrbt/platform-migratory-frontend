@@ -1,3 +1,4 @@
+import { ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { Button } from './Button';
@@ -7,10 +8,12 @@ interface ModalProps {
   onClose: () => void;
   onConfirm: () => void;
   title: string;
-  description: string;
+  description?: string;
   confirmText?: string;
   cancelText?: string;
-  variant?: 'danger' | 'primary';
+  variant?: 'danger' | 'primary' | 'default';
+  isConfirmDisabled?: boolean;
+  children?: ReactNode;
 }
 
 export const Modal = ({
@@ -21,7 +24,9 @@ export const Modal = ({
   description,
   confirmText = 'Confirmar',
   cancelText = 'Cancelar',
-  variant = 'primary'
+  variant = 'primary',
+  isConfirmDisabled = false,
+  children
 }: ModalProps) => {
   if (!isOpen) return null;
 
@@ -46,9 +51,12 @@ export const Modal = ({
           <h3 className="text-xl font-semibold text-gray-900 mb-2">
             {title}
           </h3>
-          <p className="text-gray-500">
-            {description}
-          </p>
+          {description && (
+            <p className="text-gray-500 mb-4">
+              {description}
+            </p>
+          )}
+          {children}
         </div>
 
         <div className="flex gap-3 justify-end">
@@ -59,9 +67,9 @@ export const Modal = ({
             {cancelText}
           </Button>
           <Button 
-            variant={variant === 'danger' ? 'primary' : 'primary'} 
-            className={cn(variant === 'danger' && "bg-error hover:bg-error/90 border-error text-white")}
+            variant={variant === 'danger' ? 'danger' : 'primary'}
             onClick={onConfirm}
+            disabled={isConfirmDisabled}
           >
             {confirmText}
           </Button>
