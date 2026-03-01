@@ -1,9 +1,9 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
 import { PROVINCES, MUNICIPALITIES_BY_PROVINCE } from '../../utils/spain-locations';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 const calcularEdad = (fecha: string) => {
   if (!fecha) return 0;
@@ -45,24 +45,19 @@ interface StepPersonalDataProps {
 }
 
 export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataProps) => {
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<PersonalDataForm>({
+  const { register, handleSubmit, control, setValue, formState: { errors } } = useForm<PersonalDataForm>({
     resolver: zodResolver(personalDataSchema),
     defaultValues,
   });
 
-  const selectedProvince = watch("province");
-  const [availableMunicipalities, setAvailableMunicipalities] = useState<string[]>([]);
+  const selectedProvince = useWatch({ control, name: "province" });
+  const availableMunicipalities = selectedProvince ? (MUNICIPALITIES_BY_PROVINCE[selectedProvince] || []) : [];
 
   useEffect(() => {
     if (selectedProvince) {
-      setAvailableMunicipalities(MUNICIPALITIES_BY_PROVINCE[selectedProvince] || []);
-      // Solo limpiar si la provincia cambió y el municipio actual no pertenece a la nueva provincia
-      // Pero para simplificar, si cambia la provincia, reseteamos municipio
       if (defaultValues?.province !== selectedProvince) {
         setValue("municipality", "");
       }
-    } else {
-      setAvailableMunicipalities([]);
     }
   }, [selectedProvince, setValue, defaultValues?.province]);
 

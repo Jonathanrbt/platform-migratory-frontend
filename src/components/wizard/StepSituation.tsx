@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
@@ -26,7 +26,7 @@ interface StepSituationProps {
 }
 
 export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) => {
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<SituationForm>({
+  const { register, handleSubmit, control, formState: { errors } } = useForm<SituationForm>({
     resolver: zodResolver(situationSchema),
     defaultValues: {
       isRegisteredInTownHall: defaultValues?.isRegisteredInTownHall || 'No',
@@ -34,8 +34,8 @@ export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) =
     },
   });
 
-  const entryDate = watch("entryDate");
-  const isRegistered = watch("isRegisteredInTownHall");
+  const entryDate = useWatch({ control, name: "entryDate" });
+  const isRegistered = useWatch({ control, name: "isRegisteredInTownHall" });
 
   // Regla Legal: Fecha de entrada > 31/12/2025
   const showLegalWarning = entryDate && new Date(entryDate) > new Date('2025-12-31');

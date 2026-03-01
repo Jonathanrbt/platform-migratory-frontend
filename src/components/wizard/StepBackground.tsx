@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
@@ -23,7 +23,7 @@ interface StepBackgroundProps {
 }
 
 export const StepBackground = ({ defaultValues, onSubmit }: StepBackgroundProps) => {
-  const { register, handleSubmit, watch, formState: { errors } } = useForm<BackgroundForm>({
+  const { register, handleSubmit, control, formState: { errors } } = useForm<BackgroundForm>({
     resolver: zodResolver(backgroundSchema),
     defaultValues: {
       hasCriminalRecord: defaultValues?.hasCriminalRecord || 'No',
@@ -31,7 +31,7 @@ export const StepBackground = ({ defaultValues, onSubmit }: StepBackgroundProps)
     },
   });
 
-  const hasRecord = watch("hasCriminalRecord");
+  const hasRecord = useWatch({ control, name: "hasCriminalRecord" });
 
   return (
     <form id="step-background" onSubmit={handleSubmit(onSubmit)} className="space-y-6">

@@ -62,9 +62,9 @@ export interface ClientsResponse {
 
 export const clientService = {
   getClients: async (page = 1, limit = 20, search = ''): Promise<ClientsResponse> => {
-    const data = await api.get<{ clients: Client[], total: number }>('/clients', {
+    const data = await api.get<unknown, { clients: Client[], total: number }>('/clients', {
       params: { page, limit, search }
-    }) as any;
+    });
     return {
       clients: data.clients,
       total: data.total,
@@ -73,17 +73,17 @@ export const clientService = {
   },
 
   getClientById: async (id: string): Promise<Client> => {
-    const data = await api.get<{ client: Client }>(`/clients/${id}`) as any;
+    const data = await api.get<unknown, { client: Client }>(`/clients/${id}`);
     return data.client;
   },
 
   getProfile: async (): Promise<Client> => {
-    const data = await api.get<{ client: Client }>('/clients/profile') as any;
+    const data = await api.get<unknown, { client: Client }>('/clients/profile');
     return data.client;
   },
 
   createClient: async (clientData: Partial<Client>): Promise<Client> => {
-    const data = await api.post<{ client: Client }>('/clients', clientData) as any;
+    const data = await api.post<unknown, { client: Client }>('/clients', clientData);
     return data.client;
   },
 
@@ -91,7 +91,7 @@ export const clientService = {
     // 1. Validar datos con Zod
     const validation = clientUpdateSchema.safeParse(clientData);
     if (!validation.success) {
-      const errorMsg = validation.error.issues.map((e: any) => e.message).join(", ");
+      const errorMsg = validation.error.issues.map((e) => e.message).join(", ");
       throw new Error(`Datos inválidos: ${errorMsg}`);
     }
 
@@ -105,14 +105,17 @@ export const clientService = {
     }
 
     try {
-      const data = await api.put<{ client: Client }>(`/clients/${id}`, validation.data) as any;
+      const data = await api.put<unknown, { client: Client }>(`/clients/${id}`, validation.data);
       return data.client;
-    } catch (error: any) {
-      if (error.response?.status === 403) {
-        if (currentUser?.role === 'Cliente') {
-          throw new Error("No puedes editar tu perfil ya que se encuentra en revisión o ha sido procesado.");
+    } catch (error: unknown) {
+      if (error && typeof error === 'object' && 'response' in error) {
+        const axiosError = error as { response?: { status?: number } };
+        if (axiosError.response?.status === 403) {
+          if (currentUser?.role === 'Cliente') {
+            throw new Error("No puedes editar tu perfil ya que se encuentra en revisión o ha sido procesado.");
+          }
+          throw new Error("No tienes permisos para realizar esta acción.");
         }
-        throw new Error("No tienes permisos para realizar esta acción.");
       }
       throw error;
     }
@@ -123,12 +126,12 @@ export const clientService = {
   },
 
   getNotes: async (clientId: string): Promise<Note[]> => {
-    const data = await api.get<Note[]>(`/clients/${clientId}/notes`) as any;
+    const data = await api.get<unknown, Note[]>(`/clients/${clientId}/notes`);
     return data;
   },
 
   createNote: async (clientId: string, noteData: Partial<Note>): Promise<Note> => {
-    const data = await api.post<Note>(`/clients/${clientId}/notes`, noteData) as any;
+    const data = await api.post<unknown, Note>(`/clients/${clientId}/notes`, noteData);
     return data;
   }
 };
