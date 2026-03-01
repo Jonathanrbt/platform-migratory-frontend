@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Users, Search, Trash2, ArrowRight, Plus } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../../components/ui/Card';
@@ -14,7 +13,6 @@ import { familyService, type UserSearchResponse, type CreateFamilyPayload } from
 import { useAuth } from '../../hooks/useAuth';
 
 export const FamilyGroupPage = () => {
-  const navigate = useNavigate();
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
@@ -47,8 +45,9 @@ export const FamilyGroupPage = () => {
       setShowConfirmModal(false);
       setActionError('');
     },
-    onError: (error: any) => {
-      const msg = error.response?.data?.error?.message || 'Error al crear el grupo familiar.';
+    onError: (error: unknown) => {
+      const axiosError = error as { response?: { data?: { error?: { message?: string } } } };
+      const msg = axiosError.response?.data?.error?.message || 'Error al crear el grupo familiar.';
       setActionError(msg);
       setShowConfirmModal(false);
     }
@@ -61,8 +60,9 @@ export const FamilyGroupPage = () => {
       setMemberToAction(null);
       setActionError('');
     },
-    onError: (error: any) => {
-      const msg = error.response?.data?.error?.message || 'Error al realizar la acción.';
+    onError: (error: unknown) => {
+      const axiosError = error as { response?: { data?: { error?: { message?: string } } } };
+      const msg = axiosError.response?.data?.error?.message || 'Error al realizar la acción.';
       setActionError(msg);
       setMemberToAction(null);
     }
@@ -84,8 +84,9 @@ export const FamilyGroupPage = () => {
           setFoundUser(response);
         }
       }
-    } catch (err: any) {
-      const msg = err.response?.data?.error?.message || 'No se encontró ningún usuario con ese documento o ya tiene familia.';
+    } catch (err: unknown) {
+      const axiosError = err as { response?: { data?: { error?: { message?: string } } } };
+      const msg = axiosError.response?.data?.error?.message || 'No se encontró ningún usuario con ese documento o ya tiene familia.';
       setSearchError(msg);
     } finally {
       setIsSearching(false);

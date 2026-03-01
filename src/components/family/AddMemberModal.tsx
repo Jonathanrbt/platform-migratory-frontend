@@ -30,9 +30,10 @@ export const AddMemberModal = ({ isOpen, onClose, onMemberAdded }: AddMemberModa
     try {
       const result = await familyService.searchUserByDocument(searchDoc);
       setFoundUser(result);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err.response?.data?.error?.message || 'Usuario no encontrado o ya tiene familia.');
+      const axiosError = err as { response?: { data?: { error?: { message?: string } } } };
+      setError(axiosError.response?.data?.error?.message || 'Usuario no encontrado o ya tiene familia.');
     } finally {
       setIsSearching(false);
     }
@@ -46,9 +47,10 @@ export const AddMemberModal = ({ isOpen, onClose, onMemberAdded }: AddMemberModa
       await familyService.addMember(foundUser.document.number);
       onMemberAdded();
       handleClose();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err.response?.data?.error?.message || 'Error al añadir miembro.');
+      const axiosError = err as { response?: { data?: { error?: { message?: string } } } };
+      setError(axiosError.response?.data?.error?.message || 'Error al añadir miembro.');
     } finally {
       setIsAdding(false);
     }
