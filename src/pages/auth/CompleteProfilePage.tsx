@@ -47,9 +47,10 @@ export const CompleteProfilePage: React.FC = () => {
       
       // Redirección forzada para limpiar el estado y que ProtectedRoute re-evalue
       window.location.href = response.data.user.role === 'Cliente' ? '/cliente/dashboard' : '/abogado/dashboard';
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error completing profile:', err);
-      setError(err.response?.data?.message || 'Error al actualizar el perfil. Por favor, inténtalo de nuevo.');
+      const axiosError = err as { response?: { data?: { message?: string } } };
+      setError(axiosError.response?.data?.message || 'Error al actualizar el perfil. Por favor, inténtalo de nuevo.');
     } finally {
       setIsSubmitting(false);
     }
@@ -113,9 +114,8 @@ export const CompleteProfilePage: React.FC = () => {
 
         <Button 
           type="submit" 
-          fullWidth 
           disabled={isSubmitting}
-          className="h-11 font-semibold"
+          className="w-full h-11 font-semibold"
         >
           {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
           {isSubmitting ? 'Guardando...' : 'Finalizar y Continuar'}

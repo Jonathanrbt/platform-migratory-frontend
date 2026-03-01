@@ -17,9 +17,9 @@ export const ExpedientePage = () => {
   };
 
   const documents = [
-    { title: 'Pasaporte', status: 'Correcto' as const, fileName: 'pasaporte.pdf' },
-    { title: 'Antecedentes', status: 'Correcto' as const, fileName: 'penales.pdf' },
-    { title: 'Padrón', status: 'Error IA' as const, errorMessage: 'Caducado hace más de 3 meses.' },
+    { title: 'Pasaporte', documentType: 'PASAPORTE' as const, status: 'Correcto' as const, fileName: 'pasaporte.pdf' },
+    { title: 'Antecedentes', documentType: 'ANTECEDENTES_PENALES' as const, status: 'Correcto' as const, fileName: 'penales.pdf' },
+    { title: 'Padrón', documentType: 'CERTIFICADO_EMPADRONAMIENTO' as const, status: 'Error IA' as const, errorMessage: 'Caducado hace más de 3 meses.' },
   ];
 
   return (
