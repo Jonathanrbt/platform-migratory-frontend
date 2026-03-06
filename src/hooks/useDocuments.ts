@@ -13,10 +13,11 @@ export const useDocumentStatus = () => {
 
 interface UseUploadDocumentProps {
   onSuccess?: (data: UploadDocumentResponse) => void;
+  onPartialSuccess?: (message: string) => void;
   onError?: (error: string) => void;
 }
 
-export const useUploadDocument = ({ onSuccess, onError }: UseUploadDocumentProps = {}) => {
+export const useUploadDocument = ({ onSuccess, onPartialSuccess, onError }: UseUploadDocumentProps = {}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -25,7 +26,15 @@ export const useUploadDocument = ({ onSuccess, onError }: UseUploadDocumentProps
     onSuccess: (data) => {
       // Invalidate the GET query here
       queryClient.invalidateQueries({ queryKey: ['documents-status'] });
-      if (onSuccess) onSuccess(data);
+      
+      const responseData = data as any;
+      if (responseData?.status === 'error' || responseData?.status === 'fail') {
+        if (onPartialSuccess) {
+          onPartialSuccess(responseData?.error?.message || 'Advertencia en la validación del documento.');
+        }
+      } else {
+        if (onSuccess) onSuccess(data);
+      }
     },
     onError: (error) => {
       let errorMessage = 'Ha ocurrido un error al subir el documento.';
@@ -42,10 +51,11 @@ export const useUploadDocument = ({ onSuccess, onError }: UseUploadDocumentProps
 
 interface UseUpdateDocumentProps {
   onSuccess?: (data: UploadDocumentResponse) => void;
+  onPartialSuccess?: (message: string) => void;
   onError?: (error: string) => void;
 }
 
-export const useUpdateDocument = ({ onSuccess, onError }: UseUpdateDocumentProps = {}) => {
+export const useUpdateDocument = ({ onSuccess, onPartialSuccess, onError }: UseUpdateDocumentProps = {}) => {
   const queryClient = useQueryClient();
 
   return useMutation({
@@ -53,7 +63,15 @@ export const useUpdateDocument = ({ onSuccess, onError }: UseUpdateDocumentProps
       documentService.updateDocument(file, documentType),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['documents-status'] });
-      if (onSuccess) onSuccess(data);
+
+      const responseData = data as any;
+      if (responseData?.status === 'error' || responseData?.status === 'fail') {
+        if (onPartialSuccess) {
+          onPartialSuccess(responseData?.error?.message || 'Advertencia en la validación del documento.');
+        }
+      } else {
+        if (onSuccess) onSuccess(data);
+      }
     },
     onError: (error) => {
       let errorMessage = 'Ha ocurrido un error al actualizar el documento.';

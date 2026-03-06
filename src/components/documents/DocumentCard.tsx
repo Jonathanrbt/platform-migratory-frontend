@@ -60,6 +60,10 @@ export const DocumentCard = ({
       setStatus('Correcto');
       setErrorMessage('');
     },
+    onPartialSuccess: (msg) => {
+      setStatus('En Revisión Manual');
+      setErrorMessage(msg);
+    },
     onError: (msg) => {
       setStatus('Error IA');
       setErrorMessage(msg);
@@ -85,6 +89,12 @@ export const DocumentCard = ({
     onSuccess: () => {
       setStatus('Correcto');
       setErrorMessage('');
+      setIsReplaceModalOpen(false);
+      setFileToReplace(null);
+    },
+    onPartialSuccess: (msg) => {
+      setStatus('En Revisión Manual');
+      setErrorMessage(msg);
       setIsReplaceModalOpen(false);
       setFileToReplace(null);
     },
@@ -200,7 +210,7 @@ export const DocumentCard = ({
 
             {currentStatus === 'En Revisión Manual' && (
                <Alert variant="warning" className="py-2 px-3 text-sm">
-                Documento en revisión manual por un administrador.
+                {errorMessage || 'Documento en revisión manual por un administrador.'}
               </Alert>
             )}
 

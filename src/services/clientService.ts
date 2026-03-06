@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { api } from './api';
-import type { Client, Note, ClientStatus, Sexo, EstadoCivil, EntryWay, YesNo } from '../types/client';
+import type { Client, Note, Sexo, EstadoCivil, EntryWay, YesNo } from '../types/client';
 import { storage, STORAGE_KEYS } from '../utils/storage';
 import type { User } from '../types/auth';
 
@@ -19,6 +19,8 @@ const clientUpdateSchema = z.object({
   // Paso 1: Datos Personales y Contacto
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres").optional(),
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres").optional(),
+  documentType: z.string().optional(),
+  documentNumber: z.string().optional(),
   fechaNacimiento: z.string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener el formato AAAA-MM-DD")
     .refine(val => calcularEdad(val) >= 18, "Debes ser mayor de 18 años")
@@ -27,7 +29,6 @@ const clientUpdateSchema = z.object({
   countryOfBirth: z.string().min(2, "El país de nacimiento es requerido").optional(),
   sexo: z.enum(['Masculino', 'Femenino', 'Otro'] as [Sexo, ...Sexo[]]).optional(),
   estadoCivil: z.enum(['Soltero/a', 'Casado/a', 'Divorciado/a', 'Viudo/a', 'Pareja de hecho'] as [EstadoCivil, ...EstadoCivil[]]).optional(),
-  email: z.string().email("Email inválido").optional(),
   phone: z.string().min(7, "El teléfono debe tener al menos 7 caracteres").optional(),
   direccion: z.string().min(5, "La dirección debe tener al menos 5 caracteres").optional(),
   province: z.string().min(2, "La provincia es requerida").optional(),
@@ -44,8 +45,6 @@ const clientUpdateSchema = z.object({
   hasCriminalRecord: z.enum(['Sí', 'No'] as [YesNo, ...YesNo[]]).optional(),
   criminalRecordCountry: z.string().optional(),
   criminalRecordDate: z.string().optional(),
-  
-  status: z.custom<ClientStatus>().optional(),
 }).refine((data) => {
   if (data.hasCriminalRecord === 'Sí' && !data.criminalRecordCountry) return false;
   return true;
@@ -105,7 +104,7 @@ export const clientService = {
     }
 
     try {
-      const data = await api.put<unknown, { client: Client }>(`/clients/${id}`, validation.data);
+      const data = await api.patch<unknown, { client: Client }>(`/clients/${id}`, validation.data);
       return data.client;
     } catch (error: unknown) {
       if (error && typeof error === 'object' && 'response' in error) {
@@ -132,6 +131,16 @@ export const clientService = {
 
   createNote: async (clientId: string, noteData: Partial<Note>): Promise<Note> => {
     const data = await api.post<unknown, Note>(`/clients/${clientId}/notes`, noteData);
+    return data;
+  },
+
+  getClientProgress: async (id: string): Promise<{ formProgress: number; docsProgress: number; totalProgress: number }> => {
+    const data = await api.get<unknown, { formProgress: number; docsProgress: number; totalProgress: number }>(`/clients/${id}/progress`);
+    return data;
+  },
+
+  submitApplication: async (id: string): Promise<{ status: string; message: string }> => {
+    const data = await api.post<unknown, { status: string; message: string }>(`/clients/${id}/submit`);
     return data;
   }
 };

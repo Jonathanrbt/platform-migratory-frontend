@@ -22,9 +22,9 @@ api.interceptors.request.use((config) => {
 // Manejo centralizado de respuestas y errores según el formato del backend
 api.interceptors.response.use(
   (response) => {
-    // Si la respuesta tiene el formato { status: 'success', data: ... }, devolvemos solo la data interna
+    // Si la respuesta tiene el formato { status: 'success', data: ... }, devolvemos solo la data interna si existe
     if (response.data && response.data.status === 'success') {
-      return response.data.data;
+      return response.data.data !== undefined ? response.data.data : response.data;
     }
     // De lo contrario, devolvemos la data de la respuesta de Axios (no el objeto response completo)
     return response.data;

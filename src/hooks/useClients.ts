@@ -43,6 +43,28 @@ export const useUpdateClient = () => {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['clients'] });
       queryClient.invalidateQueries({ queryKey: ['client', data.id] });
+      queryClient.invalidateQueries({ queryKey: ['client', 'profile'] });
+      queryClient.invalidateQueries({ queryKey: ['client', data.id, 'progress'] });
+    },
+  });
+};
+
+export const useClientProgress = (id?: string) => {
+  return useQuery({
+    queryKey: ['client', id, 'progress'],
+    queryFn: () => clientService.getClientProgress(id!),
+    enabled: !!id,
+  });
+};
+
+export const useSubmitApplication = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => clientService.submitApplication(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ['client', id] });
+      queryClient.invalidateQueries({ queryKey: ['client', 'profile'] });
+      queryClient.invalidateQueries({ queryKey: ['client', id, 'progress'] });
     },
   });
 };

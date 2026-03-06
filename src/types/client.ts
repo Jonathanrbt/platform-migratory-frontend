@@ -4,6 +4,7 @@ export type ClientStatus =
   | 'Registro incompleto' 
   | 'En revisión por abogado' 
   | 'Pendiente'
+  | 'Requiere subsanación'
   | 'En proceso' 
   | 'Aprobado' 
   | 'Rechazado'
@@ -72,4 +73,10 @@ export interface Note {
   priority: 'Alta' | 'Media' | 'Baja';
   createdAt: string;
   author?: User;
+}
+
+export interface ProgressResponse {
+  formProgress: number;
+  docsProgress: number;
+  totalProgress: number;
 }
