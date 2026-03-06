@@ -12,6 +12,7 @@ interface ModalProps {
   cancelText?: string;
   variant?: 'danger' | 'primary' | 'default';
   isConfirmDisabled?: boolean;
+  maxWidth?: string;
   children?: ReactNode;
 }
 
@@ -25,6 +26,7 @@ export const Modal = ({
   cancelText = 'Cancelar',
   variant = 'primary',
   isConfirmDisabled = false,
+  maxWidth = 'max-w-md',
   children
 }: ModalProps) => {
   if (!isOpen) return null;
@@ -38,7 +40,7 @@ export const Modal = ({
       />
       
       {/* Modal Content */}
-      <div className="relative bg-white rounded-xl shadow-xl max-w-md w-full p-6 overflow-hidden animate-in fade-in zoom-in duration-200">
+      <div className={`relative bg-white rounded-xl shadow-xl w-full p-6 overflow-hidden animate-in fade-in zoom-in duration-200 ${maxWidth}`}>
         <button 
           onClick={onClose}
           className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"

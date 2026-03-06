@@ -23,15 +23,16 @@ type SituationForm = z.infer<typeof situationSchema>;
 interface StepSituationProps {
   defaultValues?: Partial<SituationForm>;
   onSubmit: (data: SituationForm) => void;
+  isReadOnly?: boolean;
 }
 
-export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) => {
+export const StepSituation = ({ defaultValues, onSubmit, isReadOnly }: StepSituationProps) => {
   const { register, handleSubmit, control, formState: { errors } } = useForm<SituationForm>({
     resolver: zodResolver(situationSchema),
-    defaultValues: {
+    values: {
       isRegisteredInTownHall: defaultValues?.isRegisteredInTownHall || 'No',
       ...defaultValues
-    },
+    } as SituationForm,
   });
 
   const entryDate = useWatch({ control, name: "entryDate" });
@@ -50,7 +51,7 @@ export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) =
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Fecha de Entrada en España" 
           type="date"
           {...register("entryDate")} 
@@ -59,7 +60,7 @@ export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) =
 
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700">Vía de Entrada</label>
-          <select 
+          <select disabled={isReadOnly} 
             {...register("entryWay")}
             className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
@@ -71,7 +72,7 @@ export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) =
           {errors.entryWay && <span className="text-sm text-error">{errors.entryWay.message}</span>}
         </div>
 
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Tiempo de Estancia" 
           placeholder="Ej: 2 años y 4 meses" 
           {...register("stayDuration")} 
@@ -82,11 +83,11 @@ export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) =
           <label className="text-sm font-medium text-gray-700">¿Estás empadronado/a?</label>
           <div className="flex items-center space-x-4 h-10">
             <label className="flex items-center space-x-2 cursor-pointer">
-              <input type="radio" value="Sí" {...register("isRegisteredInTownHall")} className="text-primary focus:ring-primary" />
+              <input disabled={isReadOnly} type="radio" value="Sí" {...register("isRegisteredInTownHall")} className="text-primary focus:ring-primary" />
               <span>Sí</span>
             </label>
             <label className="flex items-center space-x-2 cursor-pointer">
-              <input type="radio" value="No" {...register("isRegisteredInTownHall")} className="text-primary focus:ring-primary" />
+              <input disabled={isReadOnly} type="radio" value="No" {...register("isRegisteredInTownHall")} className="text-primary focus:ring-primary" />
               <span>No</span>
             </label>
           </div>
@@ -94,7 +95,7 @@ export const StepSituation = ({ defaultValues, onSubmit }: StepSituationProps) =
         </div>
 
         {isRegistered === 'Sí' && (
-          <Input 
+          <Input disabled={isReadOnly} 
             label="Fecha de Empadronamiento" 
             type="date"
             {...register("townHallRegistrationDate")} 
