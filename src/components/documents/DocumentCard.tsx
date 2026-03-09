@@ -107,8 +107,8 @@ export const DocumentCard = ({
     }
   });
 
-  const isAnyPending = isPending || isUpdating || isDeleting;
-  const currentStatus = isAnyPending ? 'Analizando' : status;
+  const isUploadingOrUpdating = isPending || isUpdating;
+  const currentStatus = isUploadingOrUpdating ? 'Analizando' : status;
 
   const handleFileClick = () => {
     fileInputRef.current?.click();
@@ -272,6 +272,7 @@ export const DocumentCard = ({
         description={`¿Estás seguro de que deseas eliminar el documento "${title}"? Esta acción no se puede deshacer.`}
         confirmText="Eliminar"
         variant="danger"
+        isLoading={isDeleting}
       />
     </>
   );

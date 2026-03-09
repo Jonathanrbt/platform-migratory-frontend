@@ -35,6 +35,12 @@ export interface FamilyMemberStatus {
   status: {
     formRegistered: boolean;
     documentsUploaded: boolean;
+    documentProgress?: {
+      uploadedCount: number;
+      totalRequired: number;
+      message: string;
+      isComplete: boolean;
+    };
     clientStatus: string;
   };
 }

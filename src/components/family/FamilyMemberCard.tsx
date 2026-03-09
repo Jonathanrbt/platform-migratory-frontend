@@ -25,6 +25,58 @@ export const FamilyMemberCard = ({ member, isCurrentUser, canRemove, onRemove, o
     );
   };
 
+  const getDocumentProgressBadge = (status: FamilyMemberStatus['status']) => {
+    const { documentsUploaded, documentProgress } = status;
+    
+    if (!documentProgress) {
+      return (
+        <Badge 
+          variant={documentsUploaded ? 'success' : 'secondary'} 
+          className={`flex items-center gap-1 w-full justify-center py-1 ${!documentsUploaded ? 'text-gray-600' : ''}`}
+        >
+          {documentsUploaded ? <CheckCircle size={12} /> : <AlertCircle size={12} />}
+          Documentos: {documentsUploaded ? 'Completos' : 'Incompleto'}
+        </Badge>
+      );
+    }
+
+    const { uploadedCount, totalRequired } = documentProgress;
+
+    if (uploadedCount === 0) {
+      return (
+        <Badge 
+          variant="secondary" 
+          className="flex items-center gap-1 w-full justify-center py-1 text-gray-600"
+        >
+          <AlertCircle size={12} />
+          Documentos: Incompleto
+        </Badge>
+      );
+    }
+
+    if (uploadedCount > 0 && uploadedCount < totalRequired) {
+      return (
+        <Badge 
+          variant="warning" 
+          className="flex items-center gap-1 w-full justify-center py-1"
+        >
+          <AlertCircle size={12} />
+          En progreso: {uploadedCount}/{totalRequired}
+        </Badge>
+      );
+    }
+
+    return (
+      <Badge 
+        variant="success" 
+        className="flex items-center gap-1 w-full justify-center py-1"
+      >
+        <CheckCircle size={12} />
+        Documentos completos
+      </Badge>
+    );
+  };
+
   return (
     <Card className="flex flex-col h-full hover:shadow-md transition-shadow duration-200">
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
@@ -50,7 +102,7 @@ export const FamilyMemberCard = ({ member, isCurrentUser, canRemove, onRemove, o
       <CardContent className="flex-1 space-y-3 pt-4">
         <div className="space-y-2">
           {getStatusBadge(member.status.formRegistered, 'Formulario')}
-          {getStatusBadge(member.status.documentsUploaded, 'Documentos')}
+          {getDocumentProgressBadge(member.status)}
         </div>
         
         <div className="pt-2 border-t border-gray-100">

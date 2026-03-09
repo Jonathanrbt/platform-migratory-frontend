@@ -14,6 +14,7 @@ interface ModalProps {
   isConfirmDisabled?: boolean;
   maxWidth?: string;
   children?: ReactNode;
+  isLoading?: boolean;
 }
 
 export const Modal = ({
@@ -27,7 +28,8 @@ export const Modal = ({
   variant = 'primary',
   isConfirmDisabled = false,
   maxWidth = 'max-w-md',
-  children
+  children,
+  isLoading = false
 }: ModalProps) => {
   if (!isOpen) return null;
 
@@ -64,6 +66,7 @@ export const Modal = ({
           <Button 
             variant="ghost" 
             onClick={onClose}
+            disabled={isLoading}
           >
             {cancelText}
           </Button>
@@ -71,6 +74,7 @@ export const Modal = ({
             variant={variant === 'danger' ? 'danger' : 'primary'}
             onClick={onConfirm}
             disabled={isConfirmDisabled}
+            isLoading={isLoading}
           >
             {confirmText}
           </Button>
