@@ -10,6 +10,7 @@ export const GoogleCallbackPage = () => {
 
   useEffect(() => {
     const token = searchParams.get('token');
+    const profileComplete = searchParams.get('profileComplete');
     
     // Clean URL to not expose the token visually
     if (window.history.replaceState) {
@@ -25,6 +26,12 @@ export const GoogleCallbackPage = () => {
     const authenticate = async () => {
       try {
         const user = await loginWithToken(token);
+        
+        if (profileComplete === 'false' || !user.documentType || !user.documentNumber) {
+          navigate('/auth/complete-profile', { replace: true });
+          return;
+        }
+
         const redirectPath = (user.role === 'Abogado' || user.role === 'admin') 
           ? '/abogado/dashboard' 
           : '/cliente/dashboard';

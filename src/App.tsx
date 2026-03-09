@@ -49,7 +49,11 @@ function App() {
               <Route path="/auth" element={<AuthLayout />}>
                 <Route path="login" element={<LoginPage />} />
                 <Route path="register" element={<RegisterPage />} />
-                <Route path="complete-profile" element={<CompleteProfilePage />} />
+                <Route path="complete-profile" element={
+                  <ProtectedRoute>
+                    <CompleteProfilePage />
+                  </ProtectedRoute>
+                } />
               </Route>
               
               {/* Ruta del callback de Google requerida por el backend */}

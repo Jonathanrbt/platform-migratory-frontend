@@ -20,12 +20,16 @@ export const LoginPage = () => {
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [error, setError] = useState<string | null>((location.state as any)?.error || null);
+  const [error, setError] = useState<string | null>((location.state as Record<string, string>)?.error || null);
   
   const from = location.state?.from?.pathname || '/';
 
   useEffect(() => {
     if (isAuthenticated && user) {
+      if (!user.documentType || !user.documentNumber) {
+        navigate('/auth/complete-profile', { replace: true });
+        return;
+      }
       const redirectPath = (user.role === 'Abogado' || user.role === 'admin') 
         ? '/abogado/dashboard' 
         : '/cliente/dashboard';
@@ -53,6 +57,10 @@ export const LoginPage = () => {
   };
 
   const handleRedirect = (loggedUser: User) => {
+    if (!loggedUser.documentType || !loggedUser.documentNumber) {
+      navigate('/auth/complete-profile', { replace: true });
+      return;
+    }
     const redirectPath = from === '/' 
       ? (loggedUser.role === 'Abogado' || loggedUser.role === 'admin' ? '/abogado/dashboard' : '/cliente/dashboard')
       : from;
@@ -67,15 +75,15 @@ export const LoginPage = () => {
       // Debido al interceptor de api.ts que extrae response.data.data,
       // la variable `data` aquí ya puede ser el objeto { url: "..." } o solo el string si se modificó más a fondo.
       // Así que verificamos si tiene url, y si no, si el propio data es un string (que sería la url).
-      const urlToRedirect = typeof data === 'string' ? data : (data as any)?.url;
+      const urlToRedirect = typeof data === 'string' ? data : (data as Record<string, string>)?.url;
       
       if (urlToRedirect) {
         window.location.href = urlToRedirect;
       } else {
         setError('Error al obtener la URL de Google');
       }
-    } catch (err: unknown) {
-      setError('Error de conexión con el servidor para iniciar sesión con Google');
+    } catch (err) {
+      setError('Error de conexión con el servidor para iniciar sesión con Google' + err);
     }
   };
 
