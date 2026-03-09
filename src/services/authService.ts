@@ -21,13 +21,33 @@ export const authService = {
     return { status: 'success', data } as AuthResponse;
   },
 
-  loginWithGoogle: async (idToken: string): Promise<AuthResponse> => {
-    const data = await api.post<{ user: User; token: string }>('/auth/google', { idToken }) as unknown as { user: User; token: string };
-    if (data && data.token) {
-      storage.set(STORAGE_KEYS.TOKEN, data.token);
-      storage.set(STORAGE_KEYS.USER, data.user);
+  getGoogleAuthUrl: async (): Promise<{ url: string }> => {
+    // Aseguramos withCredentials para enviar/recibir la cookie oauth_state
+    const response = await api.get<{ status: string; data: { url: string } }>('/auth/google/url', {
+      withCredentials: true
+    });
+    // El interceptor en api.ts ya devuelve response.data.data si el status es 'success'
+    // por lo tanto, `response` ya es el objeto { url: '...' }
+    return response as unknown as { url: string };
+  },
+
+  getMe: async (): Promise<AuthResponse> => {
+    const response = await api.get<{ status: string; data: { user: User } }>('/auth/me') as unknown as { user: User }; // fallback format
+    
+    // Some interceptors might unwrap .data, so we handle both possibilities safely:
+    const user = (response as any).data?.user || response.user;
+    
+    if (user) {
+      storage.set(STORAGE_KEYS.USER, user);
     }
-    return { status: 'success', data } as AuthResponse;
+    
+    return { 
+      status: 'success', 
+      data: { 
+        user: user, 
+        token: storage.get<string>(STORAGE_KEYS.TOKEN) || '' 
+      } 
+    } as AuthResponse;
   },
 
   completeProfile: async (profileData: { documentType: string; documentNumber: string }): Promise<AuthResponse> => {

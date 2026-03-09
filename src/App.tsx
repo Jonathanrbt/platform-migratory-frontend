@@ -11,6 +11,7 @@ import { Loader2 } from 'lucide-react';
 const LoginPage = lazy(() => import('./pages/auth/LoginPage').then(m => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then(m => ({ default: m.RegisterPage })));
 const CompleteProfilePage = lazy(() => import('./pages/auth/CompleteProfilePage').then(m => ({ default: m.CompleteProfilePage })));
+const GoogleCallbackPage = lazy(() => import('./pages/auth/GoogleCallbackPage').then(m => ({ default: m.GoogleCallbackPage })));
 const ClientDashboard = lazy(() => import('./pages/cliente/DashboardPage').then(m => ({ default: m.ClientDashboard })));
 const WizardPage = lazy(() => import('./pages/cliente/WizardPage').then(m => ({ default: m.WizardPage })));
 const FamilyGroupPage = lazy(() => import('./pages/cliente/FamilyGroupPage').then(m => ({ default: m.FamilyGroupPage })));
@@ -50,6 +51,9 @@ function App() {
                 <Route path="register" element={<RegisterPage />} />
                 <Route path="complete-profile" element={<CompleteProfilePage />} />
               </Route>
+              
+              {/* Ruta del callback de Google requerida por el backend */}
+              <Route path="/login/success" element={<GoogleCallbackPage />} />
 
               {/* Client Routes */}
               <Route 

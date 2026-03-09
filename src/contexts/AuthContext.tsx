@@ -14,13 +14,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   useEffect(() => {
-    const initAuth = () => {
+    const initAuth = async () => {
       const storedUser = storage.get<User>(STORAGE_KEYS.USER);
       const token = storage.get<string>(STORAGE_KEYS.TOKEN);
 
-      if (storedUser && token) {
-        setUser(storedUser);
-      } else if (token || storedUser) {
+      if (token) {
+        if (storedUser) {
+          setUser(storedUser);
+        }
+        try {
+          const response = await authService.getMe();
+          setUser(response.data.user);
+        } catch (error) {
+          console.error('Session expired or invalid token', error);
+          logout();
+        }
+      } else if (storedUser) {
         // Inconsistent state, clean up
         logout();
       }
@@ -44,14 +53,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const loginWithGoogle = async (idToken: string): Promise<User> => {
+  const loginWithToken = async (token: string): Promise<User> => {
     setIsLoading(true);
     try {
-      const response = await authService.loginWithGoogle(idToken);
+      storage.set(STORAGE_KEYS.TOKEN, token);
+      const response = await authService.getMe();
       setUser(response.data.user);
       return response.data.user;
     } catch (error) {
-      console.error('Google login failed', error);
+      storage.remove(STORAGE_KEYS.TOKEN);
+      console.error('Login with token failed', error);
       throw error;
     } finally {
       setIsLoading(false);
@@ -65,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isAuthenticated: !!user,
         isLoading,
         login,
-        loginWithGoogle,
+        loginWithToken,
         logout,
       }}
     >

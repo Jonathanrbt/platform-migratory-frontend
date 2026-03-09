@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
 import { PROVINCES, MUNICIPALITIES_BY_PROVINCE } from '../../utils/spain-locations';
-import { useEffect } from 'react';
 
 const calcularEdad = (fecha: string) => {
   if (!fecha) return 0;
