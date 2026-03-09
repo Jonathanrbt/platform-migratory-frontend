@@ -4,26 +4,14 @@ import { z } from 'zod';
 import { Input } from '../ui/Input';
 import { PROVINCES, MUNICIPALITIES_BY_PROVINCE } from '../../utils/spain-locations';
 
-const calcularEdad = (fecha: string) => {
-  if (!fecha) return 0;
-  const hoy = new Date();
-  const cumple = new Date(fecha);
-  let edad = hoy.getFullYear() - cumple.getFullYear();
-  const m = hoy.getMonth() - cumple.getMonth();
-  if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) {
-    edad--;
-  }
-  return edad;
-};
-
 const personalDataSchema = z.object({
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   lastName: z.string().min(2, "Los apellidos deben tener al menos 2 caracteres"),
   fechaNacimiento: z.string().refine((date) => {
     const d = new Date(date);
-    return d.toString() !== 'Invalid Date' && calcularEdad(date) >= 18;
+    return d.toString() !== 'Invalid Date';
   }, {
-    message: "Debes ser mayor de 18 años",
+    message: "Fecha de nacimiento inválida",
   }),
   nacionalidad: z.string().min(2, "Campo requerido"),
   countryOfBirth: z.string().min(2, "Campo requerido"),

@@ -4,17 +4,6 @@ import type { Client, Note, Sexo, EstadoCivil, EntryWay, YesNo } from '../types/
 import { storage, STORAGE_KEYS } from '../utils/storage';
 import type { User } from '../types/auth';
 
-const calcularEdad = (fecha: string) => {
-  const hoy = new Date();
-  const cumple = new Date(fecha);
-  let edad = hoy.getFullYear() - cumple.getFullYear();
-  const m = hoy.getMonth() - cumple.getMonth();
-  if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) {
-    edad--;
-  }
-  return edad;
-};
-
 const clientUpdateSchema = z.object({
   // Paso 1: Datos Personales y Contacto
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres").optional(),
@@ -23,7 +12,6 @@ const clientUpdateSchema = z.object({
   documentNumber: z.string().optional(),
   fechaNacimiento: z.string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener el formato AAAA-MM-DD")
-    .refine(val => calcularEdad(val) >= 18, "Debes ser mayor de 18 años")
     .optional(),
   nacionalidad: z.string().min(2, "La nacionalidad es requerida").optional(),
   countryOfBirth: z.string().min(2, "El país de nacimiento es requerido").optional(),
