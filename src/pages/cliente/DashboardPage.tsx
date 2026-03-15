@@ -96,8 +96,9 @@ export const ClientDashboard = () => {
         onSuccess: () => {
           setIsSubmitModalOpen(false);
         },
-        onError: (err: any) => {
-          setSubmitError(err.response?.data?.message || err.message || 'Error al enviar la solicitud');
+        onError: (err: unknown) => {
+          const error = err as { response?: { data?: { message?: string } }; message?: string };
+          setSubmitError(error.response?.data?.message || error.message || 'Error al enviar la solicitud');
         }
       });
     }

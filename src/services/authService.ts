@@ -35,7 +35,7 @@ export const authService = {
     const response = await api.get<{ status: string; data: { user: User } }>('/auth/me') as unknown as { user: User }; // fallback format
     
     // Some interceptors might unwrap .data, so we handle both possibilities safely:
-    const user = (response as any).data?.user || response.user;
+    const user = (response as unknown as { data?: { user: User } }).data?.user || response.user;
     
     if (user) {
       storage.set(STORAGE_KEYS.USER, user);

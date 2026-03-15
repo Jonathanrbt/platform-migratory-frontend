@@ -27,7 +27,7 @@ export const useUploadDocument = ({ onSuccess, onPartialSuccess, onError }: UseU
       // Invalidate the GET query here
       queryClient.invalidateQueries({ queryKey: ['documents-status'] });
       
-      const responseData = data as any;
+      const responseData = data as unknown as { status?: string; error?: { message?: string } };
       if (responseData?.status === 'error' || responseData?.status === 'fail') {
         if (onPartialSuccess) {
           onPartialSuccess(responseData?.error?.message || 'Advertencia en la validación del documento.');
@@ -64,7 +64,7 @@ export const useUpdateDocument = ({ onSuccess, onPartialSuccess, onError }: UseU
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['documents-status'] });
 
-      const responseData = data as any;
+      const responseData = data as unknown as { status?: string; error?: { message?: string } };
       if (responseData?.status === 'error' || responseData?.status === 'fail') {
         if (onPartialSuccess) {
           onPartialSuccess(responseData?.error?.message || 'Advertencia en la validación del documento.');
