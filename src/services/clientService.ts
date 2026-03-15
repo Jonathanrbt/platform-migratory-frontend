@@ -48,13 +48,19 @@ export interface ClientsResponse {
 }
 
 export const clientService = {
-  getClients: async (page = 1, limit = 20, search = ''): Promise<ClientsResponse> => {
-    const data = await api.get<unknown, { clients: Client[], total: number }>('/clients', {
-      params: { page, limit, search }
+  getClients: async (page = 1, limit = 20, search = '', status?: string, type?: string): Promise<ClientsResponse> => {
+    const params: Record<string, string | number> = { page, limit };
+    if (search) params.search = search;
+    if (status) params.status = status;
+    if (type) params.type = type;
+
+    // Aceptamos variables adicionales para no perder datos dependiendo del formato del backend
+    const data = await api.get<unknown, { clients: Client[], total?: number, results?: number, count?: number }>('/clients', {
+      params
     });
     return {
-      clients: data.clients,
-      total: data.total,
+      clients: data.clients || [],
+      total: data.total ?? data.results ?? data.count ?? (data.clients?.length || 0),
       page
     };
   },

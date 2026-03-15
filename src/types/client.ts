@@ -28,10 +28,21 @@ export interface Document {
 
 export interface Client {
   id: string;
+  // DTO Fields for Dashboard Table
+  Nombre?: string;
+  Documento?: string;
+  Correo?: string;
+  Tipo?: string;
+  Estado?: string;
+  lastUpdatedDate?: string;
+  
+  // Original Fields
   firstName: string;
   lastName: string;
   email: string;
   phone?: string;
+  documentType?: string;
+  documentNumber?: string;
   nacionalidad?: string;
   countryOfBirth?: string;
   fechaNacimiento?: string;

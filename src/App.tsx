@@ -16,6 +16,7 @@ const ClientDashboard = lazy(() => import('./pages/cliente/DashboardPage').then(
 const WizardPage = lazy(() => import('./pages/cliente/WizardPage').then(m => ({ default: m.WizardPage })));
 const FamilyGroupPage = lazy(() => import('./pages/cliente/FamilyGroupPage').then(m => ({ default: m.FamilyGroupPage })));
 const DocumentsPage = lazy(() => import('./pages/cliente/DocumentsPage').then(m => ({ default: m.DocumentsPage })));
+const ClientesPage = lazy(() => import('./pages/abogado/ClientesPage').then(m => ({ default: m.ClientesPage })));
 const LawyerDashboard = lazy(() => import('./pages/abogado/DashboardPage').then(m => ({ default: m.LawyerDashboard })));
 const ExpedientePage = lazy(() => import('./pages/abogado/ExpedientePage').then(m => ({ default: m.ExpedientePage })));
 const CommunicationTemplatesPage = lazy(() => import('./pages/abogado/CommunicationTemplatesPage').then(m => ({ default: m.CommunicationTemplatesPage })));
@@ -84,7 +85,7 @@ function App() {
                 }
               >
                 <Route path="dashboard" element={<LawyerDashboard />} />
-                <Route path="clientes" element={<div>Clientes Placeholder</div>} />
+                <Route path="clientes" element={<ClientesPage />} />
                 <Route path="expedientes" element={<ExpedientePage />} />
                 <Route path="comunicacion" element={<CommunicationTemplatesPage />} />
               </Route>
