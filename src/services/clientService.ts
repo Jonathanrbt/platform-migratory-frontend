@@ -66,7 +66,13 @@ export const clientService = {
   },
 
   getClientById: async (id: string): Promise<Client> => {
-    const data = await api.get<unknown, { client: Client }>(`/clients/${id}`);
+    const data = await api.get<unknown, { client: Client; documents?: NonNullable<Client['documents']> }>(`/clients/${id}`);
+    
+    // Si los documentos vienen fuera del objeto client, los fusionamos
+    if (data.documents && (!data.client.documents || data.client.documents.length === 0)) {
+      data.client.documents = data.documents;
+    }
+    
     return data.client;
   },
 
@@ -123,9 +129,8 @@ export const clientService = {
     return data;
   },
 
-  createNote: async (clientId: string, noteData: Partial<Note>): Promise<Note> => {
-    const data = await api.post<unknown, Note>(`/clients/${clientId}/notes`, noteData);
-    return data;
+  createClientNote: async (clientId: string, note: string): Promise<Note> => {
+    return await api.post<unknown, Note>(`/clients/${clientId}/notes`, { note });
   },
 
   getClientProgress: async (id: string): Promise<{ formProgress: number; docsProgress: number; totalProgress: number }> => {

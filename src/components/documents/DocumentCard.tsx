@@ -16,6 +16,9 @@ interface DocumentCardProps {
   documentType: DocumentType;
   initialStatus?: DocumentValidationStatus;
   onDeleteError?: (error: string) => void;
+  confidence?: number;
+  issues?: string[];
+  readOnly?: boolean;
 }
 
 export const DocumentCard = ({ 
@@ -23,7 +26,9 @@ export const DocumentCard = ({
   description,
   documentType,
   initialStatus = 'MISSING',
-  onDeleteError
+  onDeleteError,
+  confidence,
+  readOnly = false
 }: DocumentCardProps) => {
   const mapInitialStatus = (status: DocumentValidationStatus): DocumentStatus => {
     switch (status) {
@@ -214,40 +219,65 @@ export const DocumentCard = ({
               </Alert>
             )}
 
-            {/* Hidden File Input */}
-            <input
-              type="file"
-              accept="application/pdf"
-              className="hidden"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-            />
+            {confidence !== undefined && (
+              <div className="space-y-1 mt-2">
+                <div className="flex justify-between items-center text-xs text-gray-500">
+                  <span>Confianza IA</span>
+                  <span>{Math.round(confidence * 100)}%</span>
+                </div>
+                <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                  <div 
+                    className={cn(
+                      "h-full rounded-full transition-all duration-500",
+                      confidence > 0.8 ? "bg-success" :
+                      confidence > 0.5 ? "bg-warning" : "bg-error"
+                    )}
+                    style={{ width: `${Math.round(confidence * 100)}%` }}
+                  />
+                </div>
+              </div>
+            )}
 
-            <div className="flex gap-2 pt-1">
-              {(currentStatus === 'idle' || currentStatus === 'Error IA') ? (
-                <Button size="sm" onClick={handleFileClick} className="w-full sm:w-auto" disabled={isPending}>
-                  <Upload size={16} className="mr-2" />
-                  {currentStatus === 'Error IA' ? 'Subir de nuevo' : 'Subir PDF'}
-                </Button>
-              ) : currentStatus !== 'Analizando' ? (
-                <>
-                  <Button size="sm" variant="secondary" onClick={handleFileClick}>
-                    <RefreshCw size={16} className="mr-2" />
-                    Reemplazar
+            {/* Removed issues badge */}
+
+            {/* Hidden File Input */}
+            {!readOnly && (
+              <input
+                type="file"
+                accept="application/pdf"
+                className="hidden"
+                ref={fileInputRef}
+                onChange={handleFileChange}
+              />
+            )}
+
+            {!readOnly && (
+              <div className="flex gap-2 pt-1">
+                {(currentStatus === 'idle' || currentStatus === 'Error IA') ? (
+                  <Button size="sm" onClick={handleFileClick} className="w-full sm:w-auto" disabled={isPending}>
+                    <Upload size={16} className="mr-2" />
+                    {currentStatus === 'Error IA' ? 'Subir de nuevo' : 'Subir PDF'}
                   </Button>
-                  {currentStatus === 'Correcto' && (
-                    <Button 
-                      size="sm" 
-                      variant="danger" 
-                      onClick={() => setIsDeleteModalOpen(true)} 
-                      className="bg-red-50 text-red-600 hover:bg-red-100 border-red-100"
-                    >
-                      <Trash2 size={16} />
+                ) : currentStatus !== 'Analizando' ? (
+                  <>
+                    <Button size="sm" variant="secondary" onClick={handleFileClick}>
+                      <RefreshCw size={16} className="mr-2" />
+                      Reemplazar
                     </Button>
-                  )}
-                </>
-              ) : null}
-            </div>
+                    {currentStatus === 'Correcto' && (
+                      <Button 
+                        size="sm" 
+                        variant="danger" 
+                        onClick={() => setIsDeleteModalOpen(true)} 
+                        className="bg-red-50 text-red-600 hover:bg-red-100 border-red-100"
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    )}
+                  </>
+                ) : null}
+              </div>
+            )}
           </div>
         </div>
       </Card>

@@ -1,5 +1,3 @@
-import type { User } from './auth';
-
 export type ClientStatus = 
   | 'Registro incompleto' 
   | 'En revisión por abogado' 
@@ -78,12 +76,12 @@ export interface Client {
 export interface Note {
   id: string;
   clientId: string;
-  authorId: string;
-  content: string;
+  lawyerName?: string;
+  note: string;
   category: string;
-  priority: 'Alta' | 'Media' | 'Baja';
-  createdAt: string;
-  author?: User;
+  priority: string;
+  status?: string;
+  date: string;
 }
 
 export interface ProgressResponse {

@@ -15,16 +15,19 @@ import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { useAuth } from '../../hooks/useAuth';
 import { NotificationDropdown } from './NotificationDropdown';
+import { useActiveExpediente } from '../../hooks/useActiveExpediente';
 
 export const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { activeExpedienteId, setActiveExpedienteId } = useActiveExpediente();
   const role = user?.role || 'Cliente';
 
   const handleLogout = () => {
     setShowLogoutModal(false);
+    setActiveExpedienteId(null);
     logout();
     navigate('/auth/login');
   };
@@ -39,7 +42,8 @@ export const DashboardLayout = () => {
   const lawyerLinks = [
     { icon: LayoutDashboard, label: 'Dashboard', to: '/abogado/dashboard' },
     { icon: Users, label: 'Clientes', to: '/abogado/clientes' },
-    { icon: Files, label: 'Expedientes', to: '/abogado/expedientes' },
+    // Only show Expedientes if there's an active case
+    ...(activeExpedienteId ? [{ icon: Files, label: 'Expediente Activo', to: `/abogado/expedientes/${activeExpedienteId}` }] : []),
     { icon: Bell, label: 'Comunicación', to: '/abogado/comunicacion' },
   ];
 
