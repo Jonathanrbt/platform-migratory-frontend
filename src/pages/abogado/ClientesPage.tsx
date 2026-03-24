@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { ClientTable } from '../../components/dashboard/ClientTable';
 import { useClients, useClientStats } from '../../hooks/useClients';
@@ -9,6 +9,7 @@ import { Search, X } from 'lucide-react';
 
 export const ClientesPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   
   // Extract params from URL with defaults
   const page = parseInt(searchParams.get('page') || '1', 10);
@@ -179,7 +180,7 @@ export const ClientesPage = () => {
             <>
               <ClientTable 
                 clients={data?.clients || []} 
-                onViewDetails={(id) => console.log('View client', id)} 
+                onViewDetails={(id) => navigate(`/abogado/expedientes/${id}`)} 
               />
               
               {/* Pagination Controls */}

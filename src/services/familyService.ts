@@ -58,22 +58,22 @@ export interface FamilyDetailsData {
 
 export const familyService = {
   createFamily: async (payload: CreateFamilyPayload): Promise<FamilyNucleus> => {
-    return await api.post('/family', payload);
+    return await api.post('/families', payload);
   },
 
   addMember: async (documentNumber: string): Promise<User> => {
-    return (await api.post<User>('/family/members', { documentNumber })) as unknown as User;
+    return (await api.post<User>('/families/members', { documentNumber })) as unknown as User;
   },
 
   removeMember: async (memberId: string): Promise<void> => {
-    await api.delete(`/family/members/${memberId}`);
+    await api.delete(`/families/members/${memberId}`);
   },
 
   getFamilyDetails: async (): Promise<FamilyDetailsData> => {
-    return (await api.get<FamilyDetailsData>('/family/details')) as unknown as FamilyDetailsData;
+    return (await api.get<FamilyDetailsData>('/families/me')) as unknown as FamilyDetailsData;
   },
 
   searchUserByDocument: async (documentNumber: string): Promise<UserSearchResponse> => {
-    return (await api.get<UserSearchResponse>(`/family/search/${documentNumber}`)) as unknown as UserSearchResponse;
+    return (await api.get<UserSearchResponse>(`/families/candidates/${documentNumber}`)) as unknown as UserSearchResponse;
   }
 };

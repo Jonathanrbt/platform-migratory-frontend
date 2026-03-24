@@ -24,7 +24,7 @@ export type DocumentStatusDictionary = Record<DocumentType, DocumentValidationSt
 export const documentService = {
   getDocumentStatus: async (): Promise<DocumentStatusDictionary> => {
     // The api interceptor extracts the `data` payload if `{ status: 'success', data: ... }`
-    return await api.get<unknown, DocumentStatusDictionary>('/documents/status');
+    return await api.get<unknown, DocumentStatusDictionary>('/documents/');
   },
 
   uploadDocument: async (file: File, documentType: DocumentType): Promise<UploadDocumentResponse> => {
@@ -33,7 +33,7 @@ export const documentService = {
     formData.append('documentType', documentType);
 
     // Assuming api.ts interceptor extracts the `data` from `{ status: 'success', data: ... }`
-    const response = await api.post<UploadDocumentResponse>('/documents/upload', formData, {
+    const response = await api.post<UploadDocumentResponse>('/documents/', formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -45,9 +45,8 @@ export const documentService = {
   updateDocument: async (file: File, documentType: DocumentType): Promise<UploadDocumentResponse> => {
     const formData = new FormData();
     formData.append('file', file);
-    formData.append('documentType', documentType);
 
-    const response = await api.put<UploadDocumentResponse>('/documents/update', formData, {
+    const response = await api.put<UploadDocumentResponse>(`/documents/${documentType}`, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },

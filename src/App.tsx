@@ -86,7 +86,7 @@ function App() {
               >
                 <Route path="dashboard" element={<LawyerDashboard />} />
                 <Route path="clientes" element={<ClientesPage />} />
-                <Route path="expedientes" element={<ExpedientePage />} />
+                <Route path="expedientes/:id" element={<ExpedientePage />} />
                 <Route path="comunicacion" element={<CommunicationTemplatesPage />} />
               </Route>
 

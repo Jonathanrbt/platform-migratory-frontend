@@ -1,9 +1,11 @@
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { useLawyerDashboard } from '../../hooks/useLawyerDashboard';
-import { FileText, Clock, AlertTriangle } from 'lucide-react';
+import { FileText, Clock, AlertTriangle, ChevronRight } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export const LawyerDashboard = () => {
   const { data, isLoading, error } = useLawyerDashboard();
+  const navigate = useNavigate();
 
   if (error) {
     return <div className="p-8 text-error">Error al cargar el dashboard</div>;
@@ -77,12 +79,17 @@ export const LawyerDashboard = () => {
                   <tr>
                     <th className="px-4 py-3 rounded-tl-lg">Cliente</th>
                     <th className="px-4 py-3">Estado</th>
-                    <th className="px-4 py-3 rounded-tr-lg">Última Modificación</th>
+                    <th className="px-4 py-3">Última Modificación</th>
+                    <th className="px-4 py-3 rounded-tr-lg"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {recentClients.map((client) => (
-                    <tr key={client.id} className="border-b border-gray-50 hover:bg-gray-50/50">
+                    <tr 
+                      key={client.id} 
+                      onClick={() => navigate(`/abogado/expedientes/${client.id}`)}
+                      className="border-b border-gray-50 hover:bg-gray-50/50 cursor-pointer group"
+                    >
                       <td className="px-4 py-3 font-medium text-gray-900">{client.name}</td>
                       <td className="px-4 py-3">
                         <span className="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
@@ -91,6 +98,9 @@ export const LawyerDashboard = () => {
                       </td>
                       <td className="px-4 py-3 text-gray-500">
                         {new Date(client.lastModified).toLocaleDateString()}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <ChevronRight size={20} className="text-gray-400 group-hover:text-primary transition-colors ml-auto" />
                       </td>
                     </tr>
                   ))}
