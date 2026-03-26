@@ -125,12 +125,31 @@ export const clientService = {
   },
 
   getNotes: async (clientId: string): Promise<Note[]> => {
-    const data = await api.get<unknown, Note[]>(`/clients/${clientId}/notes`);
-    return data;
+    const response = await api.get<unknown, unknown>(`/clients/${clientId}/notes`);
+    if (Array.isArray(response)) {
+      return response as Note[];
+    } else if (typeof response === 'object' && response !== null) {
+      if ('data' in response && Array.isArray(response.data)) {
+        return response.data as Note[];
+      } else if ('notes' in response && Array.isArray(response.notes)) {
+        return response.notes as Note[];
+      }
+    }
+    return [];
   },
 
-  createClientNote: async (clientId: string, note: string): Promise<Note> => {
-    return await api.post<unknown, Note>(`/clients/${clientId}/notes`, { note });
+  createClientNote: async (
+    clientId: string,
+    payload: {
+      note: string;
+      category?: 'Revisión' | 'Entrevista' | 'Alerta' | 'General';
+      priority?: 'High' | 'Medium' | 'Low';
+      status?: 'Pending' | 'Resolved';
+    }
+  ): Promise<Note> => {
+    const { note, category, priority, status } = payload;
+    // Send only the allowed properties in the strict body
+    return await api.post<unknown, Note>(`/clients/${clientId}/notes`, { note, category, priority, status });
   },
 
   getClientProgress: async (id: string): Promise<{ formProgress: number; docsProgress: number; totalProgress: number }> => {
@@ -140,6 +159,15 @@ export const clientService = {
 
   submitApplication: async (id: string): Promise<{ status: string; message: string }> => {
     const data = await api.post<unknown, { status: string; message: string }>(`/clients/${id}/submit`);
+    return data;
+  },
+
+  updateNoteStatus: async (
+    clientId: string,
+    noteId: string,
+    status: 'Pending' | 'Resolved'
+  ): Promise<{ status: string; message: string }> => {
+    const data = await api.patch<unknown, { status: string; message: string }>(`/clients/${clientId}/notes/${noteId}/status`, { status });
     return data;
   }
 };

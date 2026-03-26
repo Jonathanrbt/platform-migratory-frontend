@@ -4,6 +4,9 @@ import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Ca
 import { Badge } from '../../components/ui/Badge';
 import { Button } from '../../components/ui/Button';
 import { Tabs } from '../../components/ui/Tabs';
+import { Alert } from '../../components/ui/Alert';
+import { Modal } from '../../components/ui/Modal';
+import { Edit3, ArrowRight, ShieldAlert } from 'lucide-react';
 import { DocumentCard } from '../../components/documents/DocumentCard';
 import { DocumentViewer } from '../../components/documents/DocumentViewer';
 import { ReviewPanel } from '../../components/dashboard/ReviewPanel';
@@ -19,6 +22,39 @@ import { StepBackground } from '../../components/wizard/StepBackground';
 import { getObjectDiff } from '../../utils/objectDiff';
 import { useActiveExpediente } from '../../hooks/useActiveExpediente';
 
+const FIELD_TRANSLATIONS: Record<string, string> = {
+  firstName: 'Nombre',
+  lastName: 'Apellidos',
+  fechaNacimiento: 'Fecha de Nacimiento',
+  sexo: 'Sexo',
+  estadoCivil: 'Estado Civil',
+  nacionalidad: 'Nacionalidad',
+  countryOfBirth: 'País de Nacimiento',
+  email: 'Correo Electrónico',
+  phone: 'Teléfono',
+  direccion: 'Dirección',
+  province: 'Provincia',
+  municipality: 'Municipio',
+  entryDate: 'Fecha de Entrada a España',
+  entryWay: 'Vía de Entrada',
+  stayDuration: 'Tiempo de Estancia (Meses)',
+  isRegisteredInTownHall: '¿Está empadronado?',
+  townHallRegistrationDate: 'Fecha de Empadronamiento',
+  hasCriminalRecord: '¿Tiene antecedentes penales?',
+  criminalRecordCountry: 'País de los Antecedentes',
+  criminalRecordDate: 'Fecha de los Antecedentes',
+  documentType: 'Tipo de Documento',
+  documentTypeOther: 'Otro Tipo de Documento',
+  documentNumber: 'Número de Documento',
+};
+
+const formatValue = (val: unknown): string => {
+  if (val === true || val === 'Sí') return 'Sí';
+  if (val === false || val === 'No') return 'No';
+  if (val === '' || val === null || val === undefined) return 'Vacío';
+  return String(val);
+};
+
 export const ExpedientePage = () => {
   const { id } = useParams<{ id: string }>();
   const [client, setClient] = useState<Client | null>(null);
@@ -29,6 +65,10 @@ export const ExpedientePage = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isEditingForm, setIsEditingForm] = useState(false);
   const [selectedDocumentId, setSelectedDocumentId] = useState<string | null>(null);
+  const [alertInfo, setAlertInfo] = useState<{ type: 'success' | 'warning' | 'error', message: string, title?: string } | null>(null);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [changesDiff, setChangesDiff] = useState<{diff: Record<string, {old: any, new: any}>, payload: Record<string, any>} | null>(null);
+  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const { setActiveExpedienteId } = useActiveExpediente();
 
   useEffect(() => {
@@ -74,20 +114,27 @@ export const ExpedientePage = () => {
 
   const handleUpdateProfile = async (sectionData: Record<string, unknown>) => {
     if (!client || !id) return;
+    setAlertInfo(null);
     const diffResult = getObjectDiff(client, sectionData);
     if (Object.keys(diffResult.payload).length === 0) {
-      alert("No hay cambios para guardar.");
+      setAlertInfo({ type: 'warning', title: 'Aviso', message: 'No hay cambios para guardar.' });
       return;
     }
-    if (window.confirm("¿Seguro que deseas editar este perfil?")) {
-      try {
-        const updated = await clientService.updateClient(id, diffResult.payload);
-        setClient({ ...client, ...updated });
-        alert("Perfil actualizado");
-        setIsEditingForm(false);
-      } catch (error) {
-        alert(error instanceof Error ? error.message : "Error al actualizar");
-      }
+    setChangesDiff(diffResult);
+    setShowConfirmModal(true);
+  };
+
+  const handleConfirmProfileUpdate = async () => {
+    if (!client || !id || !changesDiff) return;
+    try {
+      const updated = await clientService.updateClient(id, changesDiff.payload);
+      setClient({ ...client, ...updated });
+      setAlertInfo({ type: 'success', title: 'Éxito', message: 'Perfil actualizado correctamente.' });
+      setIsEditingForm(false);
+      setShowConfirmModal(false);
+    } catch (error) {
+      setAlertInfo({ type: 'error', title: 'Error', message: error instanceof Error ? error.message : "Error al actualizar" });
+      setShowConfirmModal(false);
     }
   };
 
@@ -101,6 +148,67 @@ export const ExpedientePage = () => {
 
   return (
     <div className="space-y-6">
+      <Modal
+        isOpen={showConfirmModal}
+        onClose={() => setShowConfirmModal(false)}
+        onConfirm={handleConfirmProfileUpdate}
+        title="Confirmar Cambios del Cliente"
+        description="Por favor revisa los cambios que estás a punto de aplicar al perfil del cliente. Solo se guardarán los campos modificados."
+        confirmText="Guardar Cambios"
+        cancelText="Revisar datos"
+        maxWidth="max-w-lg"
+      >
+        {changesDiff && Object.keys(changesDiff.diff).length > 0 && (
+          <div className="mt-4">
+            <div className="flex items-center gap-2 mb-3 text-primary">
+              <Edit3 className="w-4 h-4" />
+              <h4 className="text-sm font-semibold uppercase tracking-wider">Resumen de Modificaciones</h4>
+            </div>
+            
+            <div className="max-h-[40vh] overflow-y-auto pr-2 space-y-2 custom-scrollbar">
+              {Object.entries(changesDiff.diff).map(([key, value], index) => {
+                return (
+                  <div 
+                    key={key} 
+                    className="group relative flex flex-col bg-white border border-gray-100 rounded-lg p-2.5 shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+                    style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}
+                  >
+                    <span className="text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide flex items-center gap-1.5">
+                      <div className="w-1.5 h-1.5 rounded-full bg-primary/60"></div>
+                      {FIELD_TRANSLATIONS[key] || key}
+                    </span>
+                    
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-0.5">
+                      <div className="flex-1 bg-red-50/50 text-red-600 px-2.5 py-1.5 rounded-md border border-red-100/50 line-through decoration-red-300 text-xs font-medium relative overflow-hidden">
+                        <div className="absolute inset-y-0 left-0 w-1 bg-red-400"></div>
+                        {formatValue(value.old)}
+                      </div>
+                      
+                      <div className="hidden sm:flex items-center justify-center text-gray-300 group-hover:text-primary/50 transition-colors">
+                        <ArrowRight className="w-3 h-3" />
+                      </div>
+                      <div className="sm:hidden flex items-center justify-center text-gray-300 group-hover:text-primary/50 transition-colors py-0.5">
+                        <ArrowRight className="w-3 h-3 rotate-90" />
+                      </div>
+                      
+                      <div className="flex-1 bg-green-50/50 text-green-700 px-2.5 py-1.5 rounded-md border border-green-100/50 text-xs font-semibold relative overflow-hidden shadow-inner shadow-green-100/20">
+                        <div className="absolute inset-y-0 left-0 w-1 bg-green-500"></div>
+                        {formatValue(value.new)}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            
+            <div className="mt-4 flex items-start gap-2 bg-blue-50/50 p-3 rounded-lg border border-blue-100 text-blue-800 text-xs">
+              <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-blue-600" />
+              <p className="leading-relaxed">Estos cambios modificarán directamente el expediente del cliente y podrían afectar a su estado.</p>
+            </div>
+          </div>
+        )}
+      </Modal>
+
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
@@ -131,10 +239,19 @@ export const ExpedientePage = () => {
               <div className="space-y-6">
                 <div className="flex justify-between items-center">
                   <h2 className="text-xl font-semibold">Información del Cliente</h2>
-                  <Button variant="outline" onClick={() => setIsEditingForm(!isEditingForm)}>
+                  <Button variant="outline" onClick={() => {
+                    setIsEditingForm(!isEditingForm);
+                    setAlertInfo(null);
+                  }}>
                     {isEditingForm ? 'Cancelar Edición' : 'Editar Formulario'}
                   </Button>
                 </div>
+
+                {alertInfo && (
+                  <Alert variant={alertInfo.type} title={alertInfo.title} onClose={() => setAlertInfo(null)} className="mb-4">
+                    {alertInfo.message}
+                  </Alert>
+                )}
 
                 {!isEditingForm ? (
                   <Card>

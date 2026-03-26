@@ -48,5 +48,10 @@ export const lawyerService = {
   updateReviewStatus: async (clientId: string, status: ReviewStatus, note?: string): Promise<{ status: string; message: string }> => {
     const response = await api.patch<unknown, { status: string; message: string }>(`/lawyer/clients/${clientId}/review`, { status, note });
     return response;
+  },
+
+  updateAlertStatus: async (alertId: string, status: 'PENDIENTE' | 'REALIZADO'): Promise<{ success: boolean }> => {
+    const response = await api.patch<unknown, { success: boolean }>(`/lawyer/dashboard/alerts/${alertId}/status`, { status });
+    return response;
   }
 };
