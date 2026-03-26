@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { MessageSquare } from 'lucide-react';
@@ -15,49 +15,49 @@ export function CommunicationsPanel({ clientId }: CommunicationsPanelProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [isSending, setIsSending] = useState(false);
 
-  useEffect(() => {
-    const fetchNotes = async () => {
-      setIsLoading(true);
-      try {
-        const response = await clientService.getNotes(clientId);
-        let notesData: Note[] = [];
-        if (Array.isArray(response)) {
-          notesData = response;
-        } else if (response && typeof response === 'object') {
-          const resObj = response as Record<string, unknown>;
-          if ('data' in resObj && Array.isArray(resObj.data)) {
-            notesData = resObj.data as Note[];
-          } else if ('notes' in resObj && Array.isArray(resObj.notes)) {
-            notesData = resObj.notes as Note[];
-          }
+  const fetchNotes = useCallback(async (showLoading = true) => {
+    if (showLoading) setIsLoading(true);
+    try {
+      const response = await clientService.getNotes(clientId);
+      let notesData: Note[] = [];
+      if (Array.isArray(response)) {
+        notesData = response;
+      } else if (response && typeof response === 'object') {
+        const resObj = response as Record<string, unknown>;
+        if ('data' in resObj && Array.isArray(resObj.data)) {
+          notesData = resObj.data as Note[];
+        } else if ('notes' in resObj && Array.isArray(resObj.notes)) {
+          notesData = resObj.notes as Note[];
         }
-        setNotes(notesData);
-      } catch (error) {
-        console.error("Error fetching notes:", error);
-      } finally {
-        setIsLoading(false);
       }
-    };
-    fetchNotes();
+      setNotes(notesData);
+    } catch (error) {
+      console.error("Error fetching notes:", error);
+    } finally {
+      if (showLoading) setIsLoading(false);
+    }
   }, [clientId]);
+
+  useEffect(() => {
+    fetchNotes();
+  }, [fetchNotes]);
 
   const handleSend = async () => {
     if (!newNote.trim()) return;
 
     setIsSending(true);
     try {
-      const createdNote = await clientService.createClientNote(clientId, newNote);
-      let finalNote = createdNote;
-      if (createdNote && typeof createdNote === 'object' && !('id' in createdNote)) {
-        const noteObj = createdNote as Record<string, unknown>;
-        if ('data' in noteObj) finalNote = noteObj.data as Note;
-        else if ('note' in noteObj) finalNote = noteObj.note as Note;
-      }
-      setNotes((prev) => [finalNote, ...prev]);
+      const payload = { note: newNote.trim() };
+      // El backend devuelve 201 con un mensaje de éxito, pero no devuelve el objeto de la nota.
+      await clientService.createClientNote(clientId, payload);
+      
+      // Volvemos a obtener la lista de notas para reflejar el cambio con el ID y fecha asignados
+      await fetchNotes(false);
       setNewNote('');
-    } catch (error) {
+    } catch (error: unknown) {
       console.error("Error sending note:", error);
-      alert('Error al enviar la nota');
+      const errorMessage = (error as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Error al enviar la nota';
+      alert(`Error: ${errorMessage}`);
     } finally {
       setIsSending(false);
     }
@@ -79,7 +79,7 @@ export function CommunicationsPanel({ clientId }: CommunicationsPanelProps) {
             <span className="text-gray-500 text-sm">No hay comunicaciones aún.</span>
           ) : (
             notes.map((note) => (
-              <div key={note.id} className="bg-blue-50 p-3 rounded-lg space-y-1">
+              <div key={note.id || Math.random().toString()} className="bg-blue-50 p-3 rounded-lg space-y-1">
                 <div className="flex justify-between items-center">
                   <span className="font-bold text-xs text-primary">{note.lawyerName || 'Abogado Principal'}</span>
                   <span className="text-[10px] text-gray-400 font-medium">

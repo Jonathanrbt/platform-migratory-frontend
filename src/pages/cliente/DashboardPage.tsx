@@ -7,8 +7,9 @@ import { Modal } from '../../components/ui/Modal';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientProfile, useClientProgress, useSubmitApplication } from '../../hooks/useClients';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, MessageSquare, AlertCircle, CheckCircle2, Send, FileText, Upload } from 'lucide-react';
+import { Loader2, AlertCircle, CheckCircle2, Send, FileText, Upload } from 'lucide-react';
 import type { ClientStatus } from '../../types/client';
+import { ClientNotesViewer } from '../../components/dashboard/ClientNotesViewer';
 
 const getStatusConfig = (status: ClientStatus | undefined) => {
   if (!status) {
@@ -87,7 +88,6 @@ export const ClientDashboard = () => {
   // Progreso por defecto si no hay datos
   const progress = progressData || { formProgress: 0, docsProgress: 0, totalProgress: 0 };
   const statusConfig = getStatusConfig(client?.status);
-  const pendingNotes = client?.validations?.pendingNotesCount || 0;
 
   const handleSubmit = () => {
     setSubmitError(null);
@@ -230,47 +230,7 @@ export const ClientDashboard = () => {
         </Card>
 
         <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <MessageSquare className="h-5 w-5" />
-                Observaciones
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              {pendingNotes > 0 ? (
-                <div className="space-y-4">
-                  <p className="text-sm text-gray-600">
-                    Tienes <span className="font-bold text-error">{pendingNotes}</span> observaciones pendientes por resolver.
-                  </p>
-                  <Button variant="outline" size="sm" className="w-full" onClick={() => navigate('/cliente/documentos')}>
-                    Ver observaciones
-                  </Button>
-                </div>
-              ) : (
-                <p className="text-sm text-gray-500 italic">No tienes observaciones pendientes en este momento.</p>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5" />
-                Validaciones AI
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-2">
-                <div className={`h-2.5 w-2.5 rounded-full ${
-                  client?.validations?.lastValidationStatus === 'Correcto' ? 'bg-success' : 'bg-gray-300'
-                }`} />
-                <span className="text-sm font-medium">
-                  {client?.validations?.lastValidationStatus || 'Sin validaciones recientes'}
-                </span>
-              </div>
-            </CardContent>
-          </Card>
+          <ClientNotesViewer />
         </div>
       </div>
 

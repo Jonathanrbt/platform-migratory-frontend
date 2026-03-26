@@ -32,7 +32,6 @@ export function ReviewPanel({ clientId, initialStatus, onStatusChange }: ReviewP
       if (status !== 'Requiere subsanación') {
         setNote('');
       }
-      alert('Dictamen aplicado exitosamente'); // Idealmente usar toast
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error al aplicar dictamen');
     } finally {

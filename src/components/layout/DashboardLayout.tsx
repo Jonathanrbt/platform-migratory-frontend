@@ -11,10 +11,10 @@ import {
   Bell
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
-import { Button } from '../ui/Button';
 import { Modal } from '../ui/Modal';
 import { useAuth } from '../../hooks/useAuth';
 import { NotificationDropdown } from './NotificationDropdown';
+import { ClientNotificationDropdown } from './ClientNotificationDropdown';
 import { useActiveExpediente } from '../../hooks/useActiveExpediente';
 
 export const DashboardLayout = () => {
@@ -135,9 +135,7 @@ export const DashboardLayout = () => {
             {role === 'Abogado' || role === 'admin' ? (
               <NotificationDropdown />
             ) : (
-              <Button variant="ghost" size="sm" className="relative text-gray-500">
-                <Bell size={20} />
-              </Button>
+              <ClientNotificationDropdown />
             )}
             <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
               {user?.firstName?.[0]}{user?.lastName?.[0]}

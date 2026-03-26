@@ -12,10 +12,12 @@ export interface RecentClient {
 }
 
 export interface DashboardAlert {
+  id: string;
   clientId: string;
   name: string;
   message: string;
   date: string;
+  type: 'NUEVA_SOLICITUD' | 'SUBSANACION';
 }
 
 export interface DashboardData {

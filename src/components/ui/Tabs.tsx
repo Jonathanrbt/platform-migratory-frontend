@@ -3,7 +3,7 @@ import { cn } from '../../utils/cn';
 
 interface TabItem {
   id: string;
-  label: string;
+  label: React.ReactNode;
   icon?: React.ReactNode;
 }
 
