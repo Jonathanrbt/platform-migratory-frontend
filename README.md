@@ -109,21 +109,6 @@ To obtain your VITE_GOOGLE_CLIENT_ID:
 3. Navigate to "APIs & Services" > "Credentials".
 4. Look for the "OAuth 2.0 Client ID" configured as a "Web application".
 
-## 📦 Deployment
-
-This project is prepared to be containerized with Docker and deployed on Google Cloud Services (e.g., Google Cloud Run or Google Kubernetes Engine).
-
-Production Build
-
-To generate the static production files locally:
-
-```Bash
-npm run build
-```
-
-This will run the TypeScript compiler and Vite's build process, outputting the optimized assets into the dist/ folder.
-
-(Note: Dockerfile and CI/CD pipeline configurations will be maintained in the .github or deployment directories).
 
 ## 🛠️ Tech Stack
 

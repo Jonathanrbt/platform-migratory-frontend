@@ -23,8 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 .env
+.env.production
 
 .agents
 docs/plans/
 GEMINI.md
 tests/
+openapi.yaml
