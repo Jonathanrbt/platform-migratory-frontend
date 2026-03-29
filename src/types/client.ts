@@ -1,9 +1,8 @@
-import type { User } from './auth';
-
 export type ClientStatus = 
   | 'Registro incompleto' 
   | 'En revisión por abogado' 
   | 'Pendiente'
+  | 'Requiere subsanación'
   | 'En proceso' 
   | 'Aprobado' 
   | 'Rechazado'
@@ -27,10 +26,21 @@ export interface Document {
 
 export interface Client {
   id: string;
+  // DTO Fields for Dashboard Table
+  Nombre?: string;
+  Documento?: string;
+  Correo?: string;
+  Tipo?: string;
+  Estado?: string;
+  lastUpdatedDate?: string;
+  
+  // Original Fields
   firstName: string;
   lastName: string;
   email: string;
   phone?: string;
+  documentType?: string;
+  documentNumber?: string;
   nacionalidad?: string;
   countryOfBirth?: string;
   fechaNacimiento?: string;
@@ -66,10 +76,16 @@ export interface Client {
 export interface Note {
   id: string;
   clientId: string;
-  authorId: string;
-  content: string;
+  lawyerName?: string;
+  note: string;
   category: string;
-  priority: 'Alta' | 'Media' | 'Baja';
-  createdAt: string;
-  author?: User;
+  priority: string;
+  status?: string;
+  date: string;
+}
+
+export interface ProgressResponse {
+  formProgress: number;
+  docsProgress: number;
+  totalProgress: number;
 }

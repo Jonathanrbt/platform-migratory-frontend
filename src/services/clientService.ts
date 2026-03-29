@@ -1,33 +1,22 @@
 import { z } from 'zod';
 import { api } from './api';
-import type { Client, Note, ClientStatus, Sexo, EstadoCivil, EntryWay, YesNo } from '../types/client';
+import type { Client, Note, Sexo, EstadoCivil, EntryWay, YesNo } from '../types/client';
 import { storage, STORAGE_KEYS } from '../utils/storage';
 import type { User } from '../types/auth';
-
-const calcularEdad = (fecha: string) => {
-  const hoy = new Date();
-  const cumple = new Date(fecha);
-  let edad = hoy.getFullYear() - cumple.getFullYear();
-  const m = hoy.getMonth() - cumple.getMonth();
-  if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) {
-    edad--;
-  }
-  return edad;
-};
 
 const clientUpdateSchema = z.object({
   // Paso 1: Datos Personales y Contacto
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres").optional(),
   lastName: z.string().min(2, "El apellido debe tener al menos 2 caracteres").optional(),
+  documentType: z.string().optional(),
+  documentNumber: z.string().optional(),
   fechaNacimiento: z.string()
     .regex(/^\d{4}-\d{2}-\d{2}$/, "La fecha debe tener el formato AAAA-MM-DD")
-    .refine(val => calcularEdad(val) >= 18, "Debes ser mayor de 18 años")
     .optional(),
   nacionalidad: z.string().min(2, "La nacionalidad es requerida").optional(),
   countryOfBirth: z.string().min(2, "El país de nacimiento es requerido").optional(),
   sexo: z.enum(['Masculino', 'Femenino', 'Otro'] as [Sexo, ...Sexo[]]).optional(),
   estadoCivil: z.enum(['Soltero/a', 'Casado/a', 'Divorciado/a', 'Viudo/a', 'Pareja de hecho'] as [EstadoCivil, ...EstadoCivil[]]).optional(),
-  email: z.string().email("Email inválido").optional(),
   phone: z.string().min(7, "El teléfono debe tener al menos 7 caracteres").optional(),
   direccion: z.string().min(5, "La dirección debe tener al menos 5 caracteres").optional(),
   province: z.string().min(2, "La provincia es requerida").optional(),
@@ -44,8 +33,6 @@ const clientUpdateSchema = z.object({
   hasCriminalRecord: z.enum(['Sí', 'No'] as [YesNo, ...YesNo[]]).optional(),
   criminalRecordCountry: z.string().optional(),
   criminalRecordDate: z.string().optional(),
-  
-  status: z.custom<ClientStatus>().optional(),
 }).refine((data) => {
   if (data.hasCriminalRecord === 'Sí' && !data.criminalRecordCountry) return false;
   return true;
@@ -61,29 +48,41 @@ export interface ClientsResponse {
 }
 
 export const clientService = {
-  getClients: async (page = 1, limit = 20, search = ''): Promise<ClientsResponse> => {
-    const data = await api.get<{ clients: Client[], total: number }>('/clients', {
-      params: { page, limit, search }
-    }) as any;
+  getClients: async (page = 1, limit = 20, search = '', status?: string, type?: string): Promise<ClientsResponse> => {
+    const params: Record<string, string | number> = { page, limit };
+    if (search) params.search = search;
+    if (status) params.status = status;
+    if (type) params.type = type;
+
+    // Aceptamos variables adicionales para no perder datos dependiendo del formato del backend
+    const data = await api.get<unknown, { clients: Client[], total?: number, results?: number, count?: number }>('/clients', {
+      params
+    });
     return {
-      clients: data.clients,
-      total: data.total,
+      clients: data.clients || [],
+      total: data.total ?? data.results ?? data.count ?? (data.clients?.length || 0),
       page
     };
   },
 
   getClientById: async (id: string): Promise<Client> => {
-    const data = await api.get<{ client: Client }>(`/clients/${id}`) as any;
+    const data = await api.get<unknown, { client: Client; documents?: NonNullable<Client['documents']> }>(`/clients/${id}`);
+    
+    // Si los documentos vienen fuera del objeto client, los fusionamos
+    if (data.documents && (!data.client.documents || data.client.documents.length === 0)) {
+      data.client.documents = data.documents;
+    }
+    
     return data.client;
   },
 
   getProfile: async (): Promise<Client> => {
-    const data = await api.get<{ client: Client }>('/clients/profile') as any;
+    const data = await api.get<unknown, { client: Client }>('/clients/profile');
     return data.client;
   },
 
   createClient: async (clientData: Partial<Client>): Promise<Client> => {
-    const data = await api.post<{ client: Client }>('/clients', clientData) as any;
+    const data = await api.post<unknown, { client: Client }>('/clients', clientData);
     return data.client;
   },
 
@@ -91,7 +90,7 @@ export const clientService = {
     // 1. Validar datos con Zod
     const validation = clientUpdateSchema.safeParse(clientData);
     if (!validation.success) {
-      const errorMsg = validation.error.issues.map((e: any) => e.message).join(", ");
+      const errorMsg = validation.error.issues.map((e) => e.message).join(", ");
       throw new Error(`Datos inválidos: ${errorMsg}`);
     }
 
@@ -105,14 +104,17 @@ export const clientService = {
     }
 
     try {
-      const data = await api.put<{ client: Client }>(`/clients/${id}`, validation.data) as any;
+      const data = await api.patch<unknown, { client: Client }>(`/clients/${id}`, validation.data);
       return data.client;
-    } catch (error: any) {
-      if (error.response?.status === 403) {
-        if (currentUser?.role === 'Cliente') {
-          throw new Error("No puedes editar tu perfil ya que se encuentra en revisión o ha sido procesado.");
+    } catch (error: unknown) {
+      if (error && typeof error === 'object' && 'response' in error) {
+        const axiosError = error as { response?: { status?: number } };
+        if (axiosError.response?.status === 403) {
+          if (currentUser?.role === 'Cliente') {
+            throw new Error("No puedes editar tu perfil ya que se encuentra en revisión o ha sido procesado.");
+          }
+          throw new Error("No tienes permisos para realizar esta acción.");
         }
-        throw new Error("No tienes permisos para realizar esta acción.");
       }
       throw error;
     }
@@ -123,12 +125,49 @@ export const clientService = {
   },
 
   getNotes: async (clientId: string): Promise<Note[]> => {
-    const data = await api.get<Note[]>(`/clients/${clientId}/notes`) as any;
+    const response = await api.get<unknown, unknown>(`/clients/${clientId}/notes`);
+    if (Array.isArray(response)) {
+      return response as Note[];
+    } else if (typeof response === 'object' && response !== null) {
+      if ('data' in response && Array.isArray(response.data)) {
+        return response.data as Note[];
+      } else if ('notes' in response && Array.isArray(response.notes)) {
+        return response.notes as Note[];
+      }
+    }
+    return [];
+  },
+
+  createClientNote: async (
+    clientId: string,
+    payload: {
+      note: string;
+      category?: 'Revisión' | 'Entrevista' | 'Alerta' | 'General';
+      priority?: 'High' | 'Medium' | 'Low';
+      status?: 'Pending' | 'Resolved';
+    }
+  ): Promise<Note> => {
+    const { note, category, priority, status } = payload;
+    // Send only the allowed properties in the strict body
+    return await api.post<unknown, Note>(`/clients/${clientId}/notes`, { note, category, priority, status });
+  },
+
+  getClientProgress: async (id: string): Promise<{ formProgress: number; docsProgress: number; totalProgress: number }> => {
+    const data = await api.get<unknown, { formProgress: number; docsProgress: number; totalProgress: number }>(`/clients/${id}/progress`);
     return data;
   },
 
-  createNote: async (clientId: string, noteData: Partial<Note>): Promise<Note> => {
-    const data = await api.post<Note>(`/clients/${clientId}/notes`, noteData) as any;
+  submitApplication: async (id: string): Promise<{ status: string; message: string }> => {
+    const data = await api.post<unknown, { status: string; message: string }>(`/clients/${id}/submit`);
+    return data;
+  },
+
+  updateNoteStatus: async (
+    clientId: string,
+    noteId: string,
+    status: 'Pending' | 'Resolved'
+  ): Promise<{ status: string; message: string }> => {
+    const data = await api.patch<unknown, { status: string; message: string }>(`/clients/${clientId}/notes/${noteId}/status`, { status });
     return data;
   }
 };

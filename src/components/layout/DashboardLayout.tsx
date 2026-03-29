@@ -11,16 +11,23 @@ import {
   Bell
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
-import { Button } from '../ui/Button';
+import { Modal } from '../ui/Modal';
 import { useAuth } from '../../hooks/useAuth';
+import { NotificationDropdown } from './NotificationDropdown';
+import { ClientNotificationDropdown } from './ClientNotificationDropdown';
+import { useActiveExpediente } from '../../hooks/useActiveExpediente';
 
 export const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
+  const { activeExpedienteId, setActiveExpedienteId } = useActiveExpediente();
   const role = user?.role || 'Cliente';
 
   const handleLogout = () => {
+    setShowLogoutModal(false);
+    setActiveExpedienteId(null);
     logout();
     navigate('/auth/login');
   };
@@ -28,20 +35,34 @@ export const DashboardLayout = () => {
   const clientLinks = [
     { icon: LayoutDashboard, label: 'Dashboard', to: '/cliente/dashboard' },
     { icon: FileText, label: 'Mi Solicitud', to: '/cliente/wizard' },
+    { icon: Users, label: 'Grupo Familiar', to: '/cliente/grupo-familiar' },
     { icon: Files, label: 'Documentos', to: '/cliente/documentos' },
   ];
 
   const lawyerLinks = [
     { icon: LayoutDashboard, label: 'Dashboard', to: '/abogado/dashboard' },
     { icon: Users, label: 'Clientes', to: '/abogado/clientes' },
-    { icon: Files, label: 'Expedientes', to: '/abogado/expedientes' },
+    // Only show Expedientes if there's an active case
+    ...(activeExpedienteId ? [{ icon: Files, label: 'Expediente Activo', to: `/abogado/expedientes/${activeExpedienteId}` }] : []),
     { icon: Bell, label: 'Comunicación', to: '/abogado/comunicacion' },
   ];
 
   const links = (role === 'Abogado' || role === 'admin') ? lawyerLinks : clientLinks;
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="h-screen bg-background flex overflow-hidden">
+      {/* Logout Confirmation Modal */}
+      <Modal
+        isOpen={showLogoutModal}
+        onClose={() => setShowLogoutModal(false)}
+        onConfirm={handleLogout}
+        title="Cerrar Sesión"
+        description="¿Estás seguro de que deseas salir de la aplicación? Deberás volver a introducir tus credenciales para acceder."
+        confirmText="Sí, cerrar sesión"
+        cancelText="No, mantener sesión"
+        variant="danger"
+      />
+
       {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
         <div 
@@ -52,8 +73,8 @@ export const DashboardLayout = () => {
 
       {/* Sidebar */}
       <aside className={cn(
-        "fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 transform transition-transform duration-200 ease-in-out lg:transform-none flex flex-col",
-        isSidebarOpen ? "translate-x-0" : "-translate-x-full"
+        "fixed lg:static inset-y-0 left-0 z-50 w-64 flex-shrink-0 bg-white border-r border-gray-200 transform transition-transform duration-200 ease-in-out lg:transform-none flex flex-col",
+        isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}>
         <div className="h-16 flex items-center px-6 border-b border-gray-100">
           <div className="flex items-center gap-2 font-bold text-xl text-primary">
@@ -91,8 +112,8 @@ export const DashboardLayout = () => {
 
         <div className="p-4 border-t border-gray-100">
           <button 
-            onClick={handleLogout}
-            className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-medium text-error hover:bg-error/5 transition-colors"
+            onClick={() => setShowLogoutModal(true)}
+            className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-medium text-error hover:bg-error/10 hover:text-error transition-all duration-200"
           >
             <LogOut size={18} />
             Cerrar Sesión
@@ -111,10 +132,11 @@ export const DashboardLayout = () => {
           </button>
 
           <div className="flex items-center gap-4 ml-auto">
-             <Button variant="ghost" size="sm" className="relative text-gray-500">
-              <Bell size={20} />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-error rounded-full border border-white" />
-            </Button>
+            {role === 'Abogado' || role === 'admin' ? (
+              <NotificationDropdown />
+            ) : (
+              <ClientNotificationDropdown />
+            )}
             <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
               {user?.firstName?.[0]}{user?.lastName?.[0]}
             </div>

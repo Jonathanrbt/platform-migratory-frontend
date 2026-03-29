@@ -1,30 +1,17 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
 import { PROVINCES, MUNICIPALITIES_BY_PROVINCE } from '../../utils/spain-locations';
-import { useEffect, useState } from 'react';
-
-const calcularEdad = (fecha: string) => {
-  if (!fecha) return 0;
-  const hoy = new Date();
-  const cumple = new Date(fecha);
-  let edad = hoy.getFullYear() - cumple.getFullYear();
-  const m = hoy.getMonth() - cumple.getMonth();
-  if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) {
-    edad--;
-  }
-  return edad;
-};
 
 const personalDataSchema = z.object({
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   lastName: z.string().min(2, "Los apellidos deben tener al menos 2 caracteres"),
   fechaNacimiento: z.string().refine((date) => {
     const d = new Date(date);
-    return d.toString() !== 'Invalid Date' && calcularEdad(date) >= 18;
+    return d.toString() !== 'Invalid Date';
   }, {
-    message: "Debes ser mayor de 18 años",
+    message: "Fecha de nacimiento inválida",
   }),
   nacionalidad: z.string().min(2, "Campo requerido"),
   countryOfBirth: z.string().min(2, "Campo requerido"),
@@ -42,47 +29,35 @@ type PersonalDataForm = z.infer<typeof personalDataSchema>;
 interface StepPersonalDataProps {
   defaultValues?: Partial<PersonalDataForm>;
   onSubmit: (data: PersonalDataForm) => void;
+  isReadOnly?: boolean;
 }
 
-export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataProps) => {
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<PersonalDataForm>({
+export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPersonalDataProps) => {
+  const { register, handleSubmit, control, setValue, formState: { errors } } = useForm<PersonalDataForm>({
     resolver: zodResolver(personalDataSchema),
-    defaultValues,
+    values: defaultValues as PersonalDataForm,
   });
 
-  const selectedProvince = watch("province");
-  const [availableMunicipalities, setAvailableMunicipalities] = useState<string[]>([]);
-
-  useEffect(() => {
-    if (selectedProvince) {
-      setAvailableMunicipalities(MUNICIPALITIES_BY_PROVINCE[selectedProvince] || []);
-      // Solo limpiar si la provincia cambió y el municipio actual no pertenece a la nueva provincia
-      // Pero para simplificar, si cambia la provincia, reseteamos municipio
-      if (defaultValues?.province !== selectedProvince) {
-        setValue("municipality", "");
-      }
-    } else {
-      setAvailableMunicipalities([]);
-    }
-  }, [selectedProvince, setValue, defaultValues?.province]);
+  const selectedProvince = useWatch({ control, name: "province" });
+  const availableMunicipalities = selectedProvince ? (MUNICIPALITIES_BY_PROVINCE[selectedProvince] || []) : [];
 
   return (
     <form id="step-personal-data" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Nombre" 
           placeholder="Ej: Juan" 
           {...register("firstName")} 
           error={errors.firstName?.message}
         />
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Apellidos" 
           placeholder="Ej: Pérez García" 
           {...register("lastName")} 
           error={errors.lastName?.message}
         />
 
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Fecha de Nacimiento" 
           type="date"
           {...register("fechaNacimiento")} 
@@ -91,7 +66,7 @@ export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataPr
 
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700">Sexo</label>
-          <select 
+          <select disabled={isReadOnly} 
             {...register("sexo")}
             className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
@@ -105,7 +80,7 @@ export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataPr
 
         <div className="space-y-2">
           <label className="text-sm font-medium text-gray-700">Estado Civil</label>
-          <select 
+          <select disabled={isReadOnly} 
             {...register("estadoCivil")}
             className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
@@ -119,21 +94,21 @@ export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataPr
           {errors.estadoCivil && <span className="text-sm text-error">{errors.estadoCivil.message}</span>}
         </div>
 
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Nacionalidad" 
           placeholder="Ej: Venezolana" 
           {...register("nacionalidad")} 
           error={errors.nacionalidad?.message}
         />
 
-        <Input 
+        <Input disabled={isReadOnly} 
           label="País de Nacimiento" 
           placeholder="Ej: Venezuela" 
           {...register("countryOfBirth")} 
           error={errors.countryOfBirth?.message}
         />
 
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Correo Electrónico" 
           type="email"
           placeholder="ejemplo@correo.com" 
@@ -141,7 +116,7 @@ export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataPr
           error={errors.email?.message}
         />
 
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Teléfono Móvil (WhatsApp)" 
           type="tel"
           placeholder="+34 600 000 000" 
@@ -152,7 +127,7 @@ export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataPr
 
       <div className="border-t pt-6 space-y-4">
         <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">Dirección en España</h3>
-        <Input 
+        <Input disabled={isReadOnly} 
           label="Calle, Número, Piso" 
           placeholder="Calle Mayor 1, 3º Izq" 
           {...register("direccion")} 
@@ -162,8 +137,10 @@ export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataPr
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700">Provincia</label>
-            <select 
-              {...register("province")}
+            <select disabled={isReadOnly} 
+              {...register("province", {
+                onChange: () => setValue("municipality", "")
+              })}
               className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
               <option value="">Selecciona provincia</option>
@@ -175,8 +152,9 @@ export const StepPersonalData = ({ defaultValues, onSubmit }: StepPersonalDataPr
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700">Municipio</label>
             <select 
+              key={selectedProvince || "empty"}
+              disabled={isReadOnly || !selectedProvince} 
               {...register("municipality")}
-              disabled={!selectedProvince}
               className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:bg-gray-100"
             >
               <option value="">Selecciona municipio</option>

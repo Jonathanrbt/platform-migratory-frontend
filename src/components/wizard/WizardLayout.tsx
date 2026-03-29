@@ -14,6 +14,7 @@ interface WizardLayoutProps {
   isLoading?: boolean;
   steps?: string[];
   formId?: string;
+  isReadOnly?: boolean;
 }
 
 export const WizardLayout = ({ 
@@ -26,7 +27,8 @@ export const WizardLayout = ({
   isNextDisabled,
   isLoading,
   steps,
-  formId
+  formId,
+  isReadOnly
 }: WizardLayoutProps) => {
   return (
     <div className="max-w-3xl mx-auto space-y-8">
@@ -55,10 +57,10 @@ export const WizardLayout = ({
             }} 
             disabled={isNextDisabled || isLoading}
             isLoading={isLoading}
-            type={formId ? "submit" : "button"}
-            form={formId}
+            type={formId && !isReadOnly ? "submit" : "button"}
+            form={formId && !isReadOnly ? formId : undefined}
           >
-            {currentStep === totalSteps ? 'Finalizar' : 'Siguiente'}
+            {currentStep === totalSteps ? (isReadOnly ? 'Volver al Dashboard' : 'Finalizar') : 'Siguiente'}
           </Button>
         </CardFooter>
       </Card>

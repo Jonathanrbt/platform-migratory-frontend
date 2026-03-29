@@ -1,48 +1,87 @@
+import { useState } from 'react';
+import { Alert } from '../../components/ui/Alert';
 import { DocumentCard } from '../../components/documents/DocumentCard';
-import { Button } from '../../components/ui/Button';
+import { useDocumentStatus } from '../../hooks/useDocuments';
 
 export const DocumentsPage = () => {
+  const { data: statuses, isLoading, isError } = useDocumentStatus();
+  const [globalDeleteError, setGlobalDeleteError] = useState<string>('');
+
+  if (isLoading) {
+    return (
+      <div className="space-y-8 animate-pulse">
+        <div>
+          <div className="h-8 bg-gray-200 rounded w-1/4 mb-4"></div>
+          <div className="h-4 bg-gray-200 rounded w-2/4"></div>
+        </div>
+        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3, 4, 5].map((i) => (
+             <div key={i} className="h-48 bg-gray-100 rounded-xl border border-gray-200"></div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Mis Documentos</h1>
-        <p className="text-gray-500">Sube y gestiona los documentos necesarios para tu trámite.</p>
+        <p className="text-gray-500 mt-2">Sube y gestiona los documentos necesarios para tu trámite. Cada archivo es evaluado automáticamente por nuestro sistema.</p>
       </div>
+
+      {globalDeleteError && (
+        <Alert variant="error" className="mb-6">
+          {globalDeleteError}
+        </Alert>
+      )}
+
+      {isError && (
+        <div className="bg-red-50 text-red-600 p-4 rounded-md mb-6">
+          No se pudieron cargar los estados de los documentos. Por favor, recarga la página.
+        </div>
+      )}
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <DocumentCard 
-          title="Pasaporte" 
-          description="Copia de todas las hojas, incluso en blanco."
-          status="Correcto"
-          fileName="pasaporte_juan_perez.pdf"
-        />
-        
-        <DocumentCard 
-          title="Certificado de Nacimiento" 
-          description="Apostillado y traducido si es necesario."
-          status="Analizando"
+          title="Pasaporte Completo" 
+          description="Copia de todas las hojas, incluso las en blanco."
+          documentType="PASAPORTE"
+          initialStatus={statuses?.PASAPORTE}
+          onDeleteError={setGlobalDeleteError}
         />
         
         <DocumentCard 
           title="Antecedentes Penales" 
-          description="Del país de origen (últimos 5 años)."
-          status="Error IA"
-          errorMessage="El documento no es legible o falta la apostilla."
+          description="Del país de origen (últimos 5 años), debidamente apostillado."
+          documentType="ANTECEDENTES_PENALES"
+          initialStatus={statuses?.ANTECEDENTES_PENALES}
+          onDeleteError={setGlobalDeleteError}
         />
 
         <DocumentCard 
           title="Padrón Municipal" 
-          description="Certificado de empadronamiento histórico."
+          description="Certificado de empadronamiento histórico emitido recientemente."
+          documentType="CERTIFICADO_EMPADRONAMIENTO"
+          initialStatus={statuses?.CERTIFICADO_EMPADRONAMIENTO}
+          onDeleteError={setGlobalDeleteError}
         />
 
         <DocumentCard 
-          title="Contrato de Trabajo" 
-          description="Opcional: Si dispones de oferta laboral."
+          title="Prueba de Residencia" 
+          description="Cualquier documento que pruebe tu estancia en España antes de la fecha límite."
+          documentType="PRUEBA_RESIDENCIA"
+          initialStatus={statuses?.PRUEBA_RESIDENCIA}
+          onDeleteError={setGlobalDeleteError}
         />
-      </div>
 
-      <div className="flex justify-end pt-8 border-t border-gray-100">
-        <Button size="lg" disabled>Enviar para revisión</Button>
+        <DocumentCard 
+          title="Otros Documentos" 
+          description="Contratos de trabajo, ofertas laborales u otros documentos relevantes (Opcional)."
+          documentType="OTROS"
+          initialStatus={statuses?.OTROS}
+          onDeleteError={setGlobalDeleteError}
+        />
       </div>
     </div>
   );
