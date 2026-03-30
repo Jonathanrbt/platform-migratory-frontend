@@ -69,6 +69,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const registerUser = async (userData: Partial<User & { password: string }>): Promise<User> => {
+    setIsLoading(true);
+    try {
+      const response = await authService.register(userData);
+      setUser(response.data.user);
+      return response.data.user;
+    } catch (error) {
+      console.error('Registration failed', error);
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -77,6 +91,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         isLoading,
         login,
         loginWithToken,
+        registerUser,
         logout,
       }}
     >

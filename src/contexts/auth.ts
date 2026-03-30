@@ -7,6 +7,7 @@ export interface AuthContextType {
   isLoading: boolean;
   login: (credentials: LoginCredentials) => Promise<User>;
   loginWithToken: (token: string) => Promise<User>;
+  registerUser: (userData: Partial<User & { password: string }>) => Promise<User>;
   logout: () => void;
 }
 
