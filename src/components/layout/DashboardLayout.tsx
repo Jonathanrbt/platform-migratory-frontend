@@ -16,6 +16,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { NotificationDropdown } from './NotificationDropdown';
 import { ClientNotificationDropdown } from './ClientNotificationDropdown';
 import { useActiveExpediente } from '../../hooks/useActiveExpediente';
+import { ClientProgressBanner } from './ClientProgressBanner';
 
 export const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -142,6 +143,8 @@ export const DashboardLayout = () => {
             </div>
           </div>
         </header>
+
+        {role === 'Cliente' && <ClientProgressBanner />}
 
         <main className="flex-1 p-4 lg:p-8 overflow-y-auto">
           <Outlet />

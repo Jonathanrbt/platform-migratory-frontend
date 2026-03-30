@@ -26,6 +26,7 @@ export const useUploadDocument = ({ onSuccess, onPartialSuccess, onError }: UseU
     onSuccess: (data) => {
       // Invalidate the GET query here
       queryClient.invalidateQueries({ queryKey: ['documents-status'] });
+      queryClient.invalidateQueries({ queryKey: ['client'] });
       
       const responseData = data as unknown as { status?: string; error?: { message?: string } };
       if (responseData?.status === 'error' || responseData?.status === 'fail') {
@@ -63,6 +64,7 @@ export const useUpdateDocument = ({ onSuccess, onPartialSuccess, onError }: UseU
       documentService.updateDocument(file, documentType),
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['documents-status'] });
+      queryClient.invalidateQueries({ queryKey: ['client'] });
 
       const responseData = data as unknown as { status?: string; error?: { message?: string } };
       if (responseData?.status === 'error' || responseData?.status === 'fail') {
@@ -95,6 +97,7 @@ export const useDeleteDocument = ({ onSuccess, onError }: UseDeleteDocumentProps
     mutationFn: (documentType: DocumentType) => documentService.deleteDocument(documentType),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['documents-status'] });
+      queryClient.invalidateQueries({ queryKey: ['client'] });
       if (onSuccess) onSuccess();
     },
     onError: (error) => {

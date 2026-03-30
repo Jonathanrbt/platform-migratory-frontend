@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { WizardLayout } from '../../components/wizard/WizardLayout';
 import { StepPersonalData } from '../../components/wizard/StepPersonalData';
 import { StepSituation } from '../../components/wizard/StepSituation';
@@ -65,6 +66,7 @@ const formatClientData = (clientData: Record<string, unknown>) => {
 
 export const WizardPage = () => {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const { data: client, isLoading: isClientLoading } = useClientProfile();
   const [currentStep, setCurrentStep] = useState(1);
@@ -129,6 +131,8 @@ export const WizardPage = () => {
           await clientService.updateClient(client.id, payloadToUpdate);
         }
       }
+      
+      await queryClient.invalidateQueries({ queryKey: ['client'] });
       
       navigate('/cliente/dashboard');
     } catch (err: unknown) {
