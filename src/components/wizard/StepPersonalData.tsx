@@ -5,6 +5,9 @@ import { Input } from '../ui/Input';
 import { PROVINCES, MUNICIPALITIES_BY_PROVINCE } from '../../utils/spain-locations';
 
 const personalDataSchema = z.object({
+  documentType: z.string().min(1, "Selecciona un tipo de documento"),
+  documentTypeOther: z.string().optional(),
+  documentNumber: z.string().min(1, "El número de documento es requerido"),
   firstName: z.string().min(2, "El nombre debe tener al menos 2 caracteres"),
   lastName: z.string().min(2, "Los apellidos deben tener al menos 2 caracteres"),
   fechaNacimiento: z.string().refine((date) => {
@@ -22,6 +25,12 @@ const personalDataSchema = z.object({
   direccion: z.string().min(5, "La dirección debe ser más detallada"),
   province: z.string().min(1, "Selecciona una provincia"),
   municipality: z.string().min(1, "Selecciona un municipio"),
+}).refine((data) => {
+  if (data.documentType === 'Otro' && (!data.documentTypeOther || data.documentTypeOther.trim() === '')) return false;
+  return true;
+}, {
+  message: "Especifica el otro tipo de documento",
+  path: ["documentTypeOther"],
 });
 
 type PersonalDataForm = z.infer<typeof personalDataSchema>;
@@ -33,16 +42,35 @@ interface StepPersonalDataProps {
 }
 
 export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPersonalDataProps) => {
+  const knownTypes = ['DNI', 'NIE', 'Pasaporte', 'TIE'];
+  const isKnownType = !defaultValues?.documentType || knownTypes.includes(defaultValues.documentType);
+  
+  const mappedDefaultValues = {
+    ...defaultValues,
+    documentType: isKnownType ? (defaultValues?.documentType || '') : 'Otro',
+    documentTypeOther: isKnownType ? '' : defaultValues?.documentType
+  };
+
   const { register, handleSubmit, control, setValue, formState: { errors } } = useForm<PersonalDataForm>({
     resolver: zodResolver(personalDataSchema),
-    values: defaultValues as PersonalDataForm,
+    values: mappedDefaultValues as PersonalDataForm,
   });
 
   const selectedProvince = useWatch({ control, name: "province" });
+  const selectedType = useWatch({ control, name: "documentType" });
   const availableMunicipalities = selectedProvince ? (MUNICIPALITIES_BY_PROVINCE[selectedProvince] || []) : [];
 
+  const handleFormSubmit = (data: PersonalDataForm) => {
+    const finalData = { ...data };
+    if (finalData.documentType === 'Otro' && finalData.documentTypeOther) {
+      finalData.documentType = finalData.documentTypeOther;
+    }
+    delete finalData.documentTypeOther;
+    onSubmit(finalData);
+  };
+
   return (
-    <form id="step-personal-data" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+    <form id="step-personal-data" onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Input disabled={isReadOnly} 
           label="Nombre" 
@@ -55,6 +83,44 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
           placeholder="Ej: Pérez García" 
           {...register("lastName")} 
           error={errors.lastName?.message}
+        />
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-gray-700">Tipo de Documento</label>
+          <select disabled={isReadOnly}
+            {...register("documentType", {
+              onChange: (e) => {
+                if (e.target.value !== 'Otro') {
+                  setValue('documentTypeOther', '');
+                }
+              }
+            })}
+            className={`flex h-10 w-full rounded-md border bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${errors.documentType ? "border-red-300" : "border-gray-300"}`}
+          >
+            <option value="">Selecciona una opción</option>
+            <option value="DNI">DNI</option>
+            <option value="NIE">NIE</option>
+            <option value="Pasaporte">Pasaporte</option>
+            <option value="TIE">TIE</option>
+            <option value="Otro">Otro</option>
+          </select>
+          {errors.documentType && <p className="mt-1 text-xs text-red-500 font-medium">{errors.documentType.message}</p>}
+        </div>
+
+        {selectedType === 'Otro' && (
+          <Input disabled={isReadOnly}
+            label="Especifique el Tipo de Documento"
+            placeholder="Ej: Cédula"
+            {...register("documentTypeOther")}
+            error={errors.documentTypeOther?.message}
+          />
+        )}
+
+        <Input disabled={isReadOnly}
+          label="Número de Documento"
+          placeholder="Ej: Y1234567Z"
+          {...register("documentNumber")}
+          error={errors.documentNumber?.message}
         />
 
         <Input disabled={isReadOnly} 

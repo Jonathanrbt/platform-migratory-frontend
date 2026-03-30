@@ -91,6 +91,10 @@ export const ClientDashboard = () => {
 
   const handleSubmit = () => {
     setSubmitError(null);
+    if (!client?.documentType || !client?.documentNumber) {
+      setSubmitError('Debes completar tu Tipo y Número de Documento de Identidad en el formulario antes de enviar la solicitud.');
+      return;
+    }
     if (client?.id) {
       submitApplication(client.id, {
         onSuccess: () => {

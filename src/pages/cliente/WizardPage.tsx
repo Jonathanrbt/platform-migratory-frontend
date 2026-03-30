@@ -72,6 +72,8 @@ export const WizardPage = () => {
     firstName: user?.firstName || '',
     lastName: user?.lastName || '',
     email: user?.email || '',
+    documentType: user?.documentType || '',
+    documentNumber: user?.documentNumber || '',
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
