@@ -2,10 +2,14 @@ import { useState } from 'react';
 import { Alert } from '../../components/ui/Alert';
 import { DocumentCard } from '../../components/documents/DocumentCard';
 import { useDocumentStatus } from '../../hooks/useDocuments';
+import { useClientProfile } from '../../hooks/useClients';
 
 export const DocumentsPage = () => {
-  const { data: statuses, isLoading, isError } = useDocumentStatus();
+  const { data: statuses, isLoading: isDocsLoading, isError } = useDocumentStatus();
+  const { data: client, isLoading: isClientLoading } = useClientProfile();
   const [globalDeleteError, setGlobalDeleteError] = useState<string>('');
+
+  const isLoading = isDocsLoading || isClientLoading;
 
   if (isLoading) {
     return (
@@ -22,6 +26,8 @@ export const DocumentsPage = () => {
       </div>
     );
   }
+
+  const canUpload = !!client;
 
   return (
     <div className="space-y-8">
@@ -49,6 +55,7 @@ export const DocumentsPage = () => {
           documentType="PASAPORTE"
           initialStatus={statuses?.PASAPORTE}
           onDeleteError={setGlobalDeleteError}
+          canUpload={canUpload}
         />
         
         <DocumentCard 
@@ -57,6 +64,7 @@ export const DocumentsPage = () => {
           documentType="ANTECEDENTES_PENALES"
           initialStatus={statuses?.ANTECEDENTES_PENALES}
           onDeleteError={setGlobalDeleteError}
+          canUpload={canUpload}
         />
 
         <DocumentCard 
@@ -65,6 +73,7 @@ export const DocumentsPage = () => {
           documentType="CERTIFICADO_EMPADRONAMIENTO"
           initialStatus={statuses?.CERTIFICADO_EMPADRONAMIENTO}
           onDeleteError={setGlobalDeleteError}
+          canUpload={canUpload}
         />
 
         <DocumentCard 
@@ -73,6 +82,7 @@ export const DocumentsPage = () => {
           documentType="PRUEBA_RESIDENCIA"
           initialStatus={statuses?.PRUEBA_RESIDENCIA}
           onDeleteError={setGlobalDeleteError}
+          canUpload={canUpload}
         />
 
         <DocumentCard 
@@ -81,6 +91,7 @@ export const DocumentsPage = () => {
           documentType="OTROS"
           initialStatus={statuses?.OTROS}
           onDeleteError={setGlobalDeleteError}
+          canUpload={canUpload}
         />
       </div>
     </div>

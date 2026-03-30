@@ -19,6 +19,7 @@ interface DocumentCardProps {
   confidence?: number;
   issues?: string[];
   readOnly?: boolean;
+  canUpload?: boolean;
 }
 
 export const DocumentCard = ({ 
@@ -28,7 +29,8 @@ export const DocumentCard = ({
   initialStatus = 'MISSING',
   onDeleteError,
   confidence,
-  readOnly = false
+  readOnly = false,
+  canUpload = true
 }: DocumentCardProps) => {
   const mapInitialStatus = (status: DocumentValidationStatus): DocumentStatus => {
     switch (status) {
@@ -116,6 +118,11 @@ export const DocumentCard = ({
   const currentStatus = isUploadingOrUpdating ? 'Analizando' : status;
 
   const handleFileClick = () => {
+    if (!canUpload) {
+      setStatus('Error IA');
+      setErrorMessage('Debes completar el formulario primero, antes de subir cualquier documento.');
+      return;
+    }
     fileInputRef.current?.click();
   };
 
