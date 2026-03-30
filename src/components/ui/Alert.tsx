@@ -38,7 +38,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         {...props}
       >
         <Icon className="h-5 w-5 mt-0.5 shrink-0" />
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {title && <h5 className="font-medium leading-none tracking-tight mb-1">{title}</h5>}
           <div className="text-sm opacity-90">{children}</div>
         </div>
