@@ -64,15 +64,15 @@ export function CommunicationsPanel({ clientId }: CommunicationsPanelProps) {
   };
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="flex flex-col h-full">
+      <CardHeader className="shrink-0 pt-6 pb-4">
         <CardTitle className="text-lg flex items-center gap-2">
           <MessageSquare size={20} className="text-primary" />
           Comunicaciones
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-4 h-64 overflow-y-auto pr-2 flex flex-col-reverse">
+      <CardContent className="flex-1 flex flex-col min-h-0 space-y-4 pb-6">
+        <div className="flex-1 overflow-y-auto pr-2 flex flex-col-reverse gap-4 custom-scrollbar">
           {isLoading ? (
             <span className="text-gray-500 text-sm">Cargando notas...</span>
           ) : notes.length === 0 ? (
@@ -91,7 +91,7 @@ export function CommunicationsPanel({ clientId }: CommunicationsPanelProps) {
             ))
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 shrink-0 pt-2 border-t border-gray-100">
           <input 
             type="text" 
             value={newNote}

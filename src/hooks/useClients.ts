@@ -19,7 +19,7 @@ export const useClientStats = (search = '', type = '') => {
   const results = useQueries({
     queries: [
       getStat(), // Todos
-      getStat('En revisión por abogado'),
+      getStat('En proceso'),
       getStat('Requiere subsanación'),
       getStat('Aprobado')
     ]
@@ -27,7 +27,7 @@ export const useClientStats = (search = '', type = '') => {
 
   return {
     total: results[0].data?.total || 0,
-    enRevision: results[1].data?.total || 0,
+    enProceso: results[1].data?.total || 0,
     requiereSubsanacion: results[2].data?.total || 0,
     aprobados: results[3].data?.total || 0,
     isLoading: results.some(r => r.isLoading)

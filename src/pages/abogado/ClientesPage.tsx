@@ -89,12 +89,12 @@ export const ClientesPage = () => {
             <div className="text-2xl font-bold">{stats.total}</div>
           </CardContent>
         </Card>
-        <Card onClick={() => updateParams({ status: 'En revisión por abogado' })} className={`cursor-pointer transition-colors hover:border-warning ${statusParam === 'En revisión por abogado' ? 'border-warning shadow-sm' : ''}`}>
+        <Card onClick={() => updateParams({ status: 'En proceso' })} className={`cursor-pointer transition-colors hover:border-blue-500 ${statusParam === 'En proceso' ? 'border-blue-500 shadow-sm' : ''}`}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-warning">En Revisión</CardTitle>
+            <CardTitle className="text-sm font-medium text-blue-600">En Proceso</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.enRevision}</div>
+            <div className="text-2xl font-bold">{stats.enProceso}</div>
           </CardContent>
         </Card>
         <Card onClick={() => updateParams({ status: 'Requiere subsanación' })} className={`cursor-pointer transition-colors hover:border-error ${statusParam === 'Requiere subsanación' ? 'border-error shadow-sm' : ''}`}>
@@ -142,7 +142,6 @@ export const ClientesPage = () => {
               >
                 <option value="">Todos los estados</option>
                 <option value="Registro incompleto">Registro incompleto</option>
-                <option value="En revisión por abogado">En revisión por abogado</option>
                 <option value="Requiere subsanación">Requiere subsanación</option>
                 <option value="En proceso">En proceso</option>
                 <option value="Aprobado">Aprobado</option>
