@@ -60,7 +60,7 @@ export const DocumentsPage = () => {
         
         <DocumentCard 
           title="Antecedentes Penales" 
-          description="Del país de origen (últimos 5 años), debidamente apostillado."
+          description="Del país de origen (últimos 5 años), debidamente apostillado. Para hijos menores subir el Certificado de Nacimiento Apostillado."
           documentType="ANTECEDENTES_PENALES"
           initialStatus={statuses?.ANTECEDENTES_PENALES}
           onDeleteError={setGlobalDeleteError}
