@@ -7,7 +7,6 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../hooks/useAuth';
 import type { User } from '../../types/auth';
-import { authService } from '../../services/authService';
 
 const loginSchema = z.object({
   email: z.string().email('Correo electrónico inválido'),
@@ -68,23 +67,9 @@ export const LoginPage = () => {
     navigate(redirectPath, { replace: true });
   };
 
-  const handleGoogleLogin = async () => {
-    try {
-      setError(null);
-      const data = await authService.getGoogleAuthUrl();
-      // Debido al interceptor de api.ts que extrae response.data.data,
-      // la variable `data` aquí ya puede ser el objeto { url: "..." } o solo el string si se modificó más a fondo.
-      // Así que verificamos si tiene url, y si no, si el propio data es un string (que sería la url).
-      const urlToRedirect = typeof data === 'string' ? data : (data as Record<string, string>)?.url;
-      
-      if (urlToRedirect) {
-        window.location.href = urlToRedirect;
-      } else {
-        setError('Error al obtener la URL de Google');
-      }
-    } catch (err) {
-      setError('Error de conexión con el servidor para iniciar sesión con Google' + err);
-    }
+  const handleGoogleLogin = () => {
+    const apiUrl = import.meta.env.VITE_API_URL;
+    window.location.href = `${apiUrl}/auth/google/url`;
   };
 
   return (

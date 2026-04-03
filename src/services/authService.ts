@@ -21,16 +21,6 @@ export const authService = {
     return { status: 'success', data } as AuthResponse;
   },
 
-  getGoogleAuthUrl: async (): Promise<{ url: string }> => {
-    // Aseguramos withCredentials para enviar/recibir la cookie oauth_state
-    const response = await api.get<{ status: string; data: { url: string } }>('/auth/google/url', {
-      withCredentials: true
-    });
-    // El interceptor en api.ts ya devuelve response.data.data si el status es 'success'
-    // por lo tanto, `response` ya es el objeto { url: '...' }
-    return response as unknown as { url: string };
-  },
-
   getMe: async (): Promise<AuthResponse> => {
     const response = await api.get<{ status: string; data: { user: User } }>('/auth/me') as unknown as { user: User }; // fallback format
     
