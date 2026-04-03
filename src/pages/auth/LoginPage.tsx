@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
@@ -19,7 +19,11 @@ export const LoginPage = () => {
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [error, setError] = useState<string | null>((location.state as Record<string, string>)?.error || null);
+  const [searchParams] = useSearchParams();
+  
+  const [error, setError] = useState<string | null>(
+    (location.state as Record<string, string>)?.error || searchParams.get('error') || null
+  );
   
   const from = location.state?.from?.pathname || '/';
 
