@@ -70,13 +70,8 @@ export const WizardPage = () => {
   const { user } = useAuth();
   const { data: client, isLoading: isClientLoading } = useClientProfile();
   const [currentStep, setCurrentStep] = useState(1);
-  const [formData, setFormData] = useState<Record<string, unknown>>({
-    firstName: user?.firstName || '',
-    lastName: user?.lastName || '',
-    email: user?.email || '',
-    documentType: user?.documentType || '',
-    documentNumber: user?.documentNumber || '',
-  });
+  const [formData, setFormData] = useState<Record<string, unknown>>({});
+  const [isInitialized, setIsInitialized] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -87,15 +82,20 @@ export const WizardPage = () => {
   const isReadOnly = client ? !['Registro incompleto', 'Requiere subsanación', 'Rechazado'].includes(client.status) : false;
 
   useEffect(() => {
-    if (client) {
-      setFormData(prev => ({
-        ...prev,
-        ...formatClientData(client as unknown as Record<string, unknown>),
-      }));
+    if (!isClientLoading && !isInitialized) {
+      setFormData({
+        firstName: user?.firstName || '',
+        lastName: user?.lastName || '',
+        email: user?.email || '',
+        documentType: user?.documentType || '',
+        documentNumber: user?.documentNumber || '',
+        ...(client ? formatClientData(client as unknown as Record<string, unknown>) : {})
+      });
+      setIsInitialized(true);
     }
-  }, [client]);
+  }, [client, isClientLoading, isInitialized, user]);
 
-  if (isClientLoading) {
+  if (isClientLoading || !isInitialized) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -182,6 +182,14 @@ export const WizardPage = () => {
     }
   };
 
+  const handleNextReadOnly = () => {
+    if (currentStep < STEPS.length) {
+      setCurrentStep((prev) => prev + 1);
+    } else {
+      navigate('/cliente/dashboard');
+    }
+  };
+
   const renderStep = () => {
     switch (currentStep) {
       case 1:
@@ -204,6 +212,7 @@ export const WizardPage = () => {
       totalSteps={STEPS.length}
       steps={STEPS.map(s => s.title)}
       onBack={handleBack}
+      onNext={isReadOnly ? handleNextReadOnly : undefined}
       formId={currentStepInfo.formId}
       isLoading={isSubmitting}
       isReadOnly={isReadOnly}
