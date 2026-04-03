@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient, useQueries } from '@tanstack/react-query';
 import { clientService } from '../services/clientService';
+import { documentService, type DocumentType } from '../services/documentService';
 import type { Client } from '../types/client';
 
 export const useClients = (page = 1, limit = 20, search = '', status?: string, type?: string) => {
@@ -77,7 +78,38 @@ export const useUpdateClient = () => {
 export const useClientProgress = (id?: string) => {
   return useQuery({
     queryKey: ['client', id, 'progress'],
-    queryFn: () => clientService.getClientProgress(id!),
+    queryFn: async () => {
+      const progress = await clientService.getClientProgress(id!);
+      try {
+        const docStatuses = await documentService.getDocumentStatus();
+        
+        const mandatoryDocs: DocumentType[] = [
+          'PASAPORTE',
+          'ANTECEDENTES_PENALES',
+          'CERTIFICADO_EMPADRONAMIENTO',
+          'PRUEBA_RESIDENCIA',
+        ];
+        
+        let validDocsCount = 0;
+        mandatoryDocs.forEach(doc => {
+          if (docStatuses[doc] && docStatuses[doc] !== 'REJECTED' && docStatuses[doc] !== 'MISSING') {
+            validDocsCount++;
+          }
+        });
+        
+        // Cada documento obligatorio representa el 12.5% del total (para llegar al 50%)
+        const calculatedDocsProgress = (validDocsCount / mandatoryDocs.length) * 50;
+        
+        return {
+          ...progress,
+          docsProgress: calculatedDocsProgress,
+          totalProgress: progress.formProgress + calculatedDocsProgress,
+        };
+      } catch (error) {
+        console.error('Error fetching document status for progress calculation', error);
+        return progress;
+      }
+    },
     enabled: !!id,
   });
 };
