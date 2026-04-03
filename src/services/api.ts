@@ -37,7 +37,7 @@ api.interceptors.response.use(
   },
   (error) => {
     const status = error.response?.status;
-    const message = error.response?.data?.message || 'Ha ocurrido un error inesperado';
+    const message = error.response?.data?.error?.message || error.response?.data?.message || 'Ha ocurrido un error inesperado';
     
     if (status === 401) {
       // Token expirado o inválido

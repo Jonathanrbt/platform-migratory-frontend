@@ -77,7 +77,7 @@ export const StepBackground = ({ defaultValues, onSubmit, isReadOnly }: StepBack
             />
             <Input disabled={isReadOnly} 
               label="Fecha aproximada" 
-              placeholder="Ej: Enero 2015" 
+              type="date"
               {...register("criminalRecordDate")} 
               error={errors.criminalRecordDate?.message}
             />

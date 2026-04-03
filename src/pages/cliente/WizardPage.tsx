@@ -137,8 +137,10 @@ export const WizardPage = () => {
       navigate('/cliente/dashboard');
     } catch (err: unknown) {
       console.error('Error submitting wizard:', err);
-      const errorObj = err as Error;
-      setError(errorObj.message || 'Ha ocurrido un error al guardar los datos');
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const errorObj = err as any;
+      const errorMessage = errorObj.response?.data?.error?.message || errorObj.response?.data?.message || errorObj.message || 'Ha ocurrido un error al guardar los datos';
+      setError(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
