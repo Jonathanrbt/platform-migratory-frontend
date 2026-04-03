@@ -1,4 +1,4 @@
-# 1. Importar TODAS las reglas de tu .gitignore actual
+# 1. Importar TODAS las reglas de .gitignore
 #!include:.gitignore
 
 # 2. Ignorar explícitamente las carpetas de control de versiones y este mismo archivo
