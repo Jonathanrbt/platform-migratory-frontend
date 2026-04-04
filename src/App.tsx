@@ -12,6 +12,9 @@ import { Loader2 } from 'lucide-react';
 const LoginPage = lazy(() => import('./pages/auth/LoginPage').then(m => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('./pages/auth/RegisterPage').then(m => ({ default: m.RegisterPage })));
 const CompleteProfilePage = lazy(() => import('./pages/auth/CompleteProfilePage').then(m => ({ default: m.CompleteProfilePage })));
+const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage').then(m => ({ default: m.VerifyEmailPage })));
+const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage').then(m => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage').then(m => ({ default: m.ResetPasswordPage })));
 const GoogleCallbackPage = lazy(() => import('./pages/auth/GoogleCallbackPage').then(m => ({ default: m.GoogleCallbackPage })));
 const ClientDashboard = lazy(() => import('./pages/cliente/DashboardPage').then(m => ({ default: m.ClientDashboard })));
 const WizardPage = lazy(() => import('./pages/cliente/WizardPage').then(m => ({ default: m.WizardPage })));
@@ -57,6 +60,12 @@ function App() {
                     <CompleteProfilePage />
                   </ProtectedRoute>
                 } />
+              </Route>
+
+              <Route element={<AuthLayout />}>
+                <Route path="/verify-email" element={<VerifyEmailPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
               </Route>
               
               {/* Ruta del callback de Google requerida por el backend */}

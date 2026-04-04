@@ -64,6 +64,8 @@ export const RegisterPage = () => {
         lastName, 
         role: 'Cliente' 
       });
+      // Redirect to verification page
+      navigate('/verify-email', { state: { email } });
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       setError(error.response?.data?.message || 'Error al crear la cuenta');

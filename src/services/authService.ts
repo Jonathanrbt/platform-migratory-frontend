@@ -13,13 +13,19 @@ export const authService = {
   },
 
   register: async (userData: Partial<User & { password: string }>): Promise<AuthResponse> => {
-    const data = await api.post<{ user: User; token: string }>('/auth/register', userData) as unknown as { user: User; token: string };
+    const data = await api.post<{ user: User; token?: string }>('/auth/register', userData) as unknown as { user: User; token?: string };
+    // Registration now triggers OTP verification, so it may not return a token.
     if (data && data.token) {
       storage.set(STORAGE_KEYS.TOKEN, data.token);
       storage.set(STORAGE_KEYS.USER, data.user);
     }
     return { status: 'success', data } as AuthResponse;
   },
+
+  verifyEmail: (data: { email: string; code: string }) => api.post('/auth/verify-email', data),
+  resendVerification: (data: { email: string }) => api.post('/auth/resend-verification', data),
+  forgotPassword: (data: { email: string }) => api.post('/auth/forgot-password', data),
+  resetPassword: (data: { email: string; code: string; newPassword: string }) => api.post('/auth/reset-password', data),
 
   getMe: async (): Promise<AuthResponse> => {
     const response = await api.get<{ status: string; data: { user: User } }>('/auth/me') as unknown as { user: User }; // fallback format

@@ -73,7 +73,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setIsLoading(true);
     try {
       const response = await authService.register(userData);
-      setUser(response.data.user);
+      // Registration now requires email verification, so we don't set the user/session yet.
+      // The RegisterPage will redirect to /verify-email.
       return response.data.user;
     } catch (error) {
       console.error('Registration failed', error);

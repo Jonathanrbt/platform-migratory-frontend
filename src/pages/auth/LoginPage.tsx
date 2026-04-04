@@ -54,7 +54,11 @@ export const LoginPage = () => {
       const loggedUser = await login(data);
       handleRedirect(loggedUser);
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
+      const error = err as { response?: { status?: number; data?: { message?: string } } };
+      if (error.response?.status === 403) {
+        navigate('/verify-email', { state: { email: data.email } });
+        return;
+      }
       setError(error.response?.data?.message || 'Credenciales incorrectas');
     }
   };
@@ -112,9 +116,9 @@ export const LoginPage = () => {
             <input type="checkbox" className="rounded border-gray-300 text-primary focus:ring-primary" />
             Recordarme
           </label>
-          <a href="#" className="font-medium text-primary hover:text-primary/80">
+          <Link to="/forgot-password" className="font-medium text-primary hover:text-primary/80">
             ¿Olvidaste tu contraseña?
-          </a>
+          </Link>
         </div>
 
         <Button 
