@@ -1,12 +1,14 @@
 import { Card, CardContent } from '../../components/ui/Card';
 import { useLawyerDashboard, useUpdateAlertStatus } from '../../hooks/useLawyerDashboard';
-import { Bell, FileSignature, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Bell, FileSignature, AlertCircle, CheckCircle2, Loader2, ArrowRight } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import type { DashboardAlert } from '../../types/dashboard';
+import { useNavigate } from 'react-router-dom';
 
 export const CommunicationTemplatesPage = () => {
   const { data, isLoading, error } = useLawyerDashboard();
   const { mutate: updateAlertStatus, isPending } = useUpdateAlertStatus();
+  const navigate = useNavigate();
 
   if (error) {
     return <div className="p-8 text-error">Error al cargar las alertas</div>;
@@ -32,16 +34,27 @@ export const CommunicationTemplatesPage = () => {
           </div>
           <p className="text-sm text-gray-600">{alert.message}</p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => handleResolve(alert.id)}
-          disabled={isPending}
-          className="shrink-0 text-success hover:bg-success/10 hover:text-success"
-        >
-          {isPending ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
-          <span className="ml-2 hidden sm:inline">Marcar solucionada</span>
-        </Button>
+        <div className="flex items-center gap-2 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(`/abogado/expedientes/${alert.clientId}`)}
+            className="text-gray-600 hover:text-primary hover:bg-primary/5"
+          >
+            <span className="hidden sm:inline mr-2">Revisar expediente</span>
+            <ArrowRight size={16} />
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => handleResolve(alert.id)}
+            disabled={isPending}
+            className="text-success hover:bg-success/10 hover:text-success"
+          >
+            {isPending ? <Loader2 size={18} className="animate-spin" /> : <CheckCircle2 size={18} />}
+            <span className="ml-2 hidden sm:inline">Solucionada</span>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

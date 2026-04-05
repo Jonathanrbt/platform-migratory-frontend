@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, CheckCircle2 } from 'lucide-react';
 import { clientService } from '../../services/clientService';
 import type { Note } from '../../types/client';
 
@@ -64,34 +64,43 @@ export function CommunicationsPanel({ clientId }: CommunicationsPanelProps) {
   };
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="flex flex-col h-full">
+      <CardHeader className="shrink-0 pt-6 pb-4">
         <CardTitle className="text-lg flex items-center gap-2">
           <MessageSquare size={20} className="text-primary" />
           Comunicaciones
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="space-y-4 h-64 overflow-y-auto pr-2 flex flex-col-reverse">
+      <CardContent className="flex-1 flex flex-col min-h-0 space-y-4 pb-6">
+        <div className="flex-1 overflow-y-auto pr-2 flex flex-col-reverse gap-4 custom-scrollbar">
           {isLoading ? (
             <span className="text-gray-500 text-sm">Cargando notas...</span>
           ) : notes.length === 0 ? (
             <span className="text-gray-500 text-sm">No hay comunicaciones aún.</span>
           ) : (
-            notes.map((note) => (
-              <div key={note.id || Math.random().toString()} className="bg-blue-50 p-3 rounded-lg space-y-1">
-                <div className="flex justify-between items-center">
-                  <span className="font-bold text-xs text-primary">{note.lawyerName || 'Abogado Principal'}</span>
-                  <span className="text-[10px] text-gray-400 font-medium">
-                    {note.date ? new Date(note.date).toLocaleString() : 'Fecha desconocida'}
-                  </span>
+            notes.map((note) => {
+              const isResolved = note.status === 'Resolved';
+              return (
+                <div key={note.id || Math.random().toString()} className={`${isResolved ? 'bg-green-50' : 'bg-blue-50'} p-3 rounded-lg space-y-1 relative`}>
+                  <div className="flex justify-between items-center">
+                    <span className={`font-bold text-xs ${isResolved ? 'text-green-700' : 'text-primary'}`}>{note.lawyerName || 'Abogado Principal'}</span>
+                    <span className="text-[10px] text-gray-400 font-medium">
+                      {note.date ? new Date(note.date).toLocaleString() : 'Fecha desconocida'}
+                    </span>
+                  </div>
+                  <p className="text-sm">{note.note}</p>
+                  {isResolved && (
+                    <div className="flex items-center gap-1 text-[10px] font-medium text-green-600 mt-1">
+                      <CheckCircle2 size={12} />
+                      <span>Realizada por el cliente</span>
+                    </div>
+                  )}
                 </div>
-                <p className="text-sm">{note.note}</p>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
-        <div className="flex gap-2">
+        <div className="flex gap-2 shrink-0 pt-2 border-t border-gray-100">
           <input 
             type="text" 
             value={newNote}

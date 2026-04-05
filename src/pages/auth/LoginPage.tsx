@@ -1,13 +1,12 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { useAuth } from '../../hooks/useAuth';
 import type { User } from '../../types/auth';
-import { authService } from '../../services/authService';
 
 const loginSchema = z.object({
   email: z.string().email('Correo electrónico inválido'),
@@ -20,7 +19,11 @@ export const LoginPage = () => {
   const { login, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [error, setError] = useState<string | null>((location.state as Record<string, string>)?.error || null);
+  const [searchParams] = useSearchParams();
+  
+  const [error, setError] = useState<string | null>(
+    (location.state as Record<string, string>)?.error || searchParams.get('error') || null
+  );
   
   const from = location.state?.from?.pathname || '/';
 
@@ -51,7 +54,11 @@ export const LoginPage = () => {
       const loggedUser = await login(data);
       handleRedirect(loggedUser);
     } catch (err: unknown) {
-      const error = err as { response?: { data?: { message?: string } } };
+      const error = err as { response?: { status?: number; data?: { message?: string } } };
+      if (error.response?.status === 403) {
+        navigate('/verify-email', { state: { email: data.email } });
+        return;
+      }
       setError(error.response?.data?.message || 'Credenciales incorrectas');
     }
   };
@@ -68,23 +75,9 @@ export const LoginPage = () => {
     navigate(redirectPath, { replace: true });
   };
 
-  const handleGoogleLogin = async () => {
-    try {
-      setError(null);
-      const data = await authService.getGoogleAuthUrl();
-      // Debido al interceptor de api.ts que extrae response.data.data,
-      // la variable `data` aquí ya puede ser el objeto { url: "..." } o solo el string si se modificó más a fondo.
-      // Así que verificamos si tiene url, y si no, si el propio data es un string (que sería la url).
-      const urlToRedirect = typeof data === 'string' ? data : (data as Record<string, string>)?.url;
-      
-      if (urlToRedirect) {
-        window.location.href = urlToRedirect;
-      } else {
-        setError('Error al obtener la URL de Google');
-      }
-    } catch (err) {
-      setError('Error de conexión con el servidor para iniciar sesión con Google' + err);
-    }
+  const handleGoogleLogin = () => {
+    const apiUrl = import.meta.env.VITE_API_URL;
+    window.location.href = `${apiUrl}/auth/google/url`;
   };
 
   return (
@@ -123,9 +116,9 @@ export const LoginPage = () => {
             <input type="checkbox" className="rounded border-gray-300 text-primary focus:ring-primary" />
             Recordarme
           </label>
-          <a href="#" className="font-medium text-primary hover:text-primary/80">
+          <Link to="/forgot-password" className="font-medium text-primary hover:text-primary/80">
             ¿Olvidaste tu contraseña?
-          </a>
+          </Link>
         </div>
 
         <Button 

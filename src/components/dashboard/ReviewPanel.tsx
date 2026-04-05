@@ -3,6 +3,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { lawyerService } from '../../services/lawyerService';
 import type { ReviewStatus } from '../../types/lawyer';
+import { toast } from 'sonner';
 
 interface ReviewPanelProps {
   clientId: string;
@@ -15,9 +16,10 @@ export function ReviewPanel({ clientId, initialStatus, onStatusChange }: ReviewP
   const [note, setNote] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isNoteSent, setIsNoteSent] = useState<boolean>(initialStatus === 'Requiere subsanación');
 
   const handleSubmit = async () => {
-    if (status === 'Requiere subsanación' && !note.trim()) {
+    if (status === 'Requiere subsanación' && !isNoteSent && !note.trim()) {
       setError('La nota es obligatoria para solicitar subsanación.');
       return;
     }
@@ -25,15 +27,22 @@ export function ReviewPanel({ clientId, initialStatus, onStatusChange }: ReviewP
     setIsSubmitting(true);
     setError(null);
     try {
-      await lawyerService.updateReviewStatus(clientId, status as ReviewStatus, status === 'Requiere subsanación' ? note : undefined);
+      await lawyerService.updateReviewStatus(clientId, status as ReviewStatus, status === 'Requiere subsanación' && !isNoteSent ? note : undefined);
       if (onStatusChange) {
         onStatusChange(status);
       }
-      if (status !== 'Requiere subsanación') {
+      
+      if (status === 'Requiere subsanación') {
+        setIsNoteSent(true);
+      } else {
         setNote('');
       }
+      
+      toast.success('Estado del cliente actualizado correctamente');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error al aplicar dictamen');
+      const errorMessage = err instanceof Error ? err.message : 'Error al aplicar dictamen';
+      setError(errorMessage);
+      toast.error(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -49,6 +58,7 @@ export function ReviewPanel({ clientId, initialStatus, onStatusChange }: ReviewP
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
+            setIsNoteSent(false);
             setError(null);
           }}
           className="w-full h-10 rounded-md border border-gray-300 px-3 text-sm focus:ring-2 focus:ring-primary outline-none"
@@ -62,7 +72,7 @@ export function ReviewPanel({ clientId, initialStatus, onStatusChange }: ReviewP
           <option value="Rechazado">Rechazado</option>
         </select>
         
-        {status === 'Requiere subsanación' && (
+        {status === 'Requiere subsanación' && !isNoteSent && (
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700">Justificación (Obligatoria)</label>
             <textarea 
@@ -83,7 +93,7 @@ export function ReviewPanel({ clientId, initialStatus, onStatusChange }: ReviewP
 
         <Button 
           onClick={handleSubmit} 
-          disabled={isSubmitting || (status === 'Requiere subsanación' && !note.trim())}
+          disabled={isSubmitting || (status === 'Requiere subsanación' && !isNoteSent && !note.trim())}
           className="w-full"
         >
           {isSubmitting ? 'Aplicando...' : 'Aplicar Dictamen'}

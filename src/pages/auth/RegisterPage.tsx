@@ -5,7 +5,6 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
-import { authService } from '../../services/authService';
 import { useAuth } from '../../hooks/useAuth';
 
 const registerSchema = z.object({
@@ -25,12 +24,16 @@ const registerSchema = z.object({
 type RegisterFormValues = z.infer<typeof registerSchema>;
 
 export const RegisterPage = () => {
-  const { isAuthenticated, user } = useAuth();
+  const { registerUser, isAuthenticated, user } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAuthenticated && user) {
+      if (!user.documentType || !user.documentNumber) {
+        navigate('/auth/complete-profile', { replace: true });
+        return;
+      }
       const redirectPath = (user.role === 'Abogado' || user.role === 'admin') 
         ? '/abogado/dashboard' 
         : '/cliente/dashboard';
@@ -54,16 +57,15 @@ export const RegisterPage = () => {
       setError(null);
       // Remove sensitive or unnecessary fields before sending to API
       const { password, email, firstName, lastName } = data;
-      await authService.register({ 
+      await registerUser({ 
         email, 
         password, 
         firstName, 
         lastName, 
         role: 'Cliente' 
       });
-      navigate('/auth/login', { 
-        state: { message: 'Cuenta creada con éxito. Por favor, inicia sesión.' } 
-      });
+      // Redirect to verification page
+      navigate('/verify-email', { state: { email } });
     } catch (err: unknown) {
       const error = err as { response?: { data?: { message?: string } } };
       setError(error.response?.data?.message || 'Error al crear la cuenta');

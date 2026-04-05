@@ -19,6 +19,7 @@ interface DocumentCardProps {
   confidence?: number;
   issues?: string[];
   readOnly?: boolean;
+  canUpload?: boolean;
 }
 
 export const DocumentCard = ({ 
@@ -28,7 +29,8 @@ export const DocumentCard = ({
   initialStatus = 'MISSING',
   onDeleteError,
   confidence,
-  readOnly = false
+  readOnly = false,
+  canUpload = true
 }: DocumentCardProps) => {
   const mapInitialStatus = (status: DocumentValidationStatus): DocumentStatus => {
     switch (status) {
@@ -47,6 +49,7 @@ export const DocumentCard = ({
   const [isReplaceModalOpen, setIsReplaceModalOpen] = useState(false);
   const [fileToReplace, setFileToReplace] = useState<File | null>(null);
   const [prevInitialStatus, setPrevInitialStatus] = useState(initialStatus);
+  const [isErrorExpanded, setIsErrorExpanded] = useState(false);
 
   if (initialStatus !== prevInitialStatus) {
     setPrevInitialStatus(initialStatus);
@@ -116,6 +119,11 @@ export const DocumentCard = ({
   const currentStatus = isUploadingOrUpdating ? 'Analizando' : status;
 
   const handleFileClick = () => {
+    if (!canUpload) {
+      setStatus('Error IA');
+      setErrorMessage('Debes completar el formulario primero, antes de subir cualquier documento.');
+      return;
+    }
     fileInputRef.current?.click();
   };
 
@@ -171,7 +179,7 @@ export const DocumentCard = ({
              <FileText size={24} />}
           </div>
 
-          <div className="flex-1 space-y-3">
+          <div className="flex-1 min-w-0 space-y-3">
             <div>
               <h4 className="font-medium text-gray-900">{title}</h4>
               {description && <p className="text-sm text-gray-500 mt-1">{description}</p>}
@@ -202,8 +210,23 @@ export const DocumentCard = ({
             )}
 
             {currentStatus === 'Error IA' && errorMessage && (
-              <Alert variant="error" className="py-2 px-3 text-sm">
-                {errorMessage}
+              <Alert variant="error" className="py-2 px-3 text-sm w-full">
+                <div className="flex flex-col w-full min-w-0">
+                  <div className={cn("w-full transition-all duration-200", !isErrorExpanded && errorMessage.length > 100 ? "line-clamp-2" : "")}>
+                    <p className="whitespace-pre-wrap break-words" style={{ wordBreak: 'break-word' }}>{errorMessage}</p>
+                  </div>
+                  {errorMessage.length > 100 && (
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsErrorExpanded(!isErrorExpanded);
+                      }}
+                      className="text-xs mt-1 font-medium underline hover:text-red-800 text-red-600 self-end shrink-0"
+                    >
+                      {isErrorExpanded ? 'Ver menos' : 'Leer más'}
+                    </button>
+                  )}
+                </div>
               </Alert>
             )}
 
@@ -214,8 +237,23 @@ export const DocumentCard = ({
             )}
 
             {currentStatus === 'En Revisión Manual' && (
-               <Alert variant="warning" className="py-2 px-3 text-sm">
-                {errorMessage || 'Documento en revisión manual por un administrador.'}
+               <Alert variant="warning" className="py-2 px-3 text-sm w-full">
+                <div className="flex flex-col w-full min-w-0">
+                  <div className={cn("w-full transition-all duration-200", !isErrorExpanded && (errorMessage?.length || 0) > 100 ? "line-clamp-2" : "")}>
+                    <p className="whitespace-pre-wrap break-words" style={{ wordBreak: 'break-word' }}>{errorMessage || 'Documento en revisión manual por un administrador.'}</p>
+                  </div>
+                  {(errorMessage?.length || 0) > 100 && (
+                    <button
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setIsErrorExpanded(!isErrorExpanded);
+                      }}
+                      className="text-xs mt-1 font-medium underline hover:text-yellow-800 text-yellow-700 self-end shrink-0"
+                    >
+                      {isErrorExpanded ? 'Ver menos' : 'Leer más'}
+                    </button>
+                  )}
+                </div>
               </Alert>
             )}
 

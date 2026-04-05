@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { storage, STORAGE_KEYS } from '../utils/storage';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api/v1';
+const API_URL = import.meta.env.VITE_API_URL;
 
 export const api = axios.create({
   baseURL: API_URL,
@@ -37,7 +37,7 @@ api.interceptors.response.use(
   },
   (error) => {
     const status = error.response?.status;
-    const message = error.response?.data?.message || 'Ha ocurrido un error inesperado';
+    const message = error.response?.data?.error?.message || error.response?.data?.message || 'Ha ocurrido un error inesperado';
     
     if (status === 401) {
       // Token expirado o inválido

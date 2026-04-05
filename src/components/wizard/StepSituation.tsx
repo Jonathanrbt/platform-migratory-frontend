@@ -16,6 +16,14 @@ const situationSchema = z.object({
 }, {
   message: "La fecha de empadronamiento es requerida",
   path: ["townHallRegistrationDate"]
+}).refine((data) => {
+  if (!data.entryDate) return true;
+  const entryDate = new Date(data.entryDate);
+  const limitDate = new Date('2025-12-31');
+  return entryDate <= limitDate;
+}, {
+  message: "No puedes avanzar. Fecha debe ser anterior a 31/12/2025.",
+  path: ["entryDate"]
 });
 
 type SituationForm = z.infer<typeof situationSchema>;
@@ -44,9 +52,9 @@ export const StepSituation = ({ defaultValues, onSubmit, isReadOnly }: StepSitua
   return (
     <form id="step-situation" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {showLegalWarning && (
-        <Alert variant="warning">
-          <p className="font-semibold">Nota Importante (Regla Legal 2026):</p>
-          <p>Al haber ingresado a España después del 31/12/2025, tu solicitud se procesará bajo los nuevos criterios de regularización. Esto podría resultar en un estatus de "Rechazado (Regla Legal)".</p>
+        <Alert variant="error">
+          <p className="font-semibold">Requisito Legal No Cumplido:</p>
+          <p>No cumples con el requisito legal de permanencia mínima (entrada antes del 31/12/2025). Tu solicitud no puede ser procesada ni enviada.</p>
         </Alert>
       )}
 

@@ -7,52 +7,76 @@ import { Modal } from '../../components/ui/Modal';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientProfile, useClientProgress, useSubmitApplication } from '../../hooks/useClients';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, AlertCircle, CheckCircle2, Send, FileText, Upload } from 'lucide-react';
+import { Loader2, AlertCircle, Send, FileText, Upload } from 'lucide-react';
 import type { ClientStatus } from '../../types/client';
 import { ClientNotesViewer } from '../../components/dashboard/ClientNotesViewer';
 
-const getStatusConfig = (status: ClientStatus | undefined) => {
+const getStatusConfig = (status: ClientStatus | undefined, totalProgress: number = 0) => {
   if (!status) {
     return {
       badge: 'warning' as const,
+      alertVariant: 'warning' as const,
       message: 'Comienza a completar tu expediente para iniciar el proceso.',
+      displayStatus: 'Sin iniciar',
     };
   }
   switch (status) {
     case 'Registro incompleto':
+      if (totalProgress === 100) {
+        return {
+          badge: 'success' as const,
+          alertVariant: 'success' as const,
+          message: 'Envía tu solicitud para completar el registro.',
+          displayStatus: 'Registro completado',
+        };
+      }
       return { 
         badge: 'warning' as const, 
+        alertVariant: 'warning' as const,
         message: 'Completa tu información personal para continuar con el proceso.',
+        displayStatus: status,
       };
     case 'Requiere subsanación':
       return { 
         badge: 'warning' as const, 
+        alertVariant: 'warning' as const,
         message: 'Tus documentos requieren correcciones. Revisa las observaciones.',
+        displayStatus: status,
       };
     case 'En revisión por abogado':
       return { 
         badge: 'info' as const, 
+        alertVariant: 'default' as const,
         message: 'Tus documentos están siendo revisados por nuestro equipo legal.',
+        displayStatus: status,
       };
     case 'En proceso':
       return { 
         badge: 'success' as const, 
-        message: 'Tu trámite legal está en curso ante las autoridades.',
+        alertVariant: 'success' as const,
+        message: 'Tu trámite legal está en curso ante el Abogado.',
+        displayStatus: status,
       };
     case 'Aprobado':
       return { 
         badge: 'success' as const, 
+        alertVariant: 'success' as const,
         message: '¡Felicidades! Tu proceso de regularización ha sido aprobado.',
+        displayStatus: status,
       };
     case 'Rechazado':
       return { 
         badge: 'destructive' as const, 
+        alertVariant: 'error' as const,
         message: 'Tu solicitud ha sido rechazada. Por favor, revisa las observaciones.',
+        displayStatus: status,
       };
     default:
       return { 
         badge: 'warning' as const, 
+        alertVariant: 'default' as const,
         message: 'Cargando información...',
+        displayStatus: status,
       };
   }
 };
@@ -87,10 +111,14 @@ export const ClientDashboard = () => {
 
   // Progreso por defecto si no hay datos
   const progress = progressData || { formProgress: 0, docsProgress: 0, totalProgress: 0 };
-  const statusConfig = getStatusConfig(client?.status);
+  const statusConfig = getStatusConfig(client?.status, progress.totalProgress);
 
   const handleSubmit = () => {
     setSubmitError(null);
+    if (!client?.documentType || !client?.documentNumber) {
+      setSubmitError('Debes completar tu Tipo y Número de Documento de Identidad en el formulario antes de enviar la solicitud.');
+      return;
+    }
     if (client?.id) {
       submitApplication(client.id, {
         onSuccess: () => {
@@ -121,7 +149,7 @@ export const ClientDashboard = () => {
         <Card className="md:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle>Estado de tu Solicitud</CardTitle>
-            <Badge variant={statusConfig.badge}>{client?.status || 'Sin iniciar'}</Badge>
+            <Badge variant={statusConfig.badge}>{statusConfig.displayStatus}</Badge>
           </CardHeader>
           <CardContent className="space-y-6 pt-4">
             
@@ -169,17 +197,10 @@ export const ClientDashboard = () => {
             </div>
 
             <Alert 
-              variant={client?.status === 'Registro incompleto' || !client ? 'warning' : 'default'} 
+              variant={statusConfig.alertVariant} 
               className="border-l-4"
             >
-              <div className="flex gap-3">
-                {client?.status === 'Aprobado' ? (
-                  <CheckCircle2 className="h-5 w-5 text-success shrink-0" />
-                ) : (
-                  <AlertCircle className="h-5 w-5 text-primary shrink-0" />
-                )}
-                <p className="text-sm font-medium">{statusConfig.message}</p>
-              </div>
+              <p className="text-sm font-medium">{statusConfig.message}</p>
             </Alert>
 
             {/* Acciones Dinámicas */}

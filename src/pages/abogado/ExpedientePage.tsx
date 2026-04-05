@@ -254,32 +254,125 @@ export const ExpedientePage = () => {
                 )}
 
                 {!isEditingForm ? (
-                  <Card>
-                    <CardContent className="space-y-4 text-sm mt-4">
-                      <div className="grid grid-cols-2 gap-4">
-                        <div>
-                          <span className="text-gray-500 block">Nacionalidad</span>
-                          <span className="font-medium">{client.nacionalidad || '-'}</span>
+                  <div className="space-y-8">
+                    <Card>
+                      <CardHeader><CardTitle>Datos Personales</CardTitle></CardHeader>
+                      <CardContent className="space-y-4 text-sm mt-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <span className="text-gray-500 block">Nombre</span>
+                            <span className="font-medium">{client.firstName || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Apellidos</span>
+                            <span className="font-medium">{client.lastName || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Tipo de Documento</span>
+                            <span className="font-medium">{client.documentType || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Número de Documento</span>
+                            <span className="font-medium">{client.documentNumber || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Fecha de Nacimiento</span>
+                            <span className="font-medium">{client.fechaNacimiento ? new Date(client.fechaNacimiento).toLocaleDateString() : '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Sexo</span>
+                            <span className="font-medium">{client.sexo || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Estado Civil</span>
+                            <span className="font-medium">{client.estadoCivil || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Nacionalidad</span>
+                            <span className="font-medium">{client.nacionalidad || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">País de Nacimiento</span>
+                            <span className="font-medium">{client.countryOfBirth || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Email</span>
+                            <span className="font-medium">{client.email || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Teléfono</span>
+                            <span className="font-medium">{client.phone || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Dirección</span>
+                            <span className="font-medium">{client.direccion || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Provincia</span>
+                            <span className="font-medium">{client.province || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Municipio</span>
+                            <span className="font-medium">{client.municipality || '-'}</span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="text-gray-500 block">Teléfono</span>
-                          <span className="font-medium">{client.phone || '-'}</span>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader><CardTitle>Situación en España</CardTitle></CardHeader>
+                      <CardContent className="space-y-4 text-sm mt-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <span className="text-gray-500 block">Fecha de Entrada a España</span>
+                            <span className="font-medium">{client.entryDate ? new Date(client.entryDate).toLocaleDateString() : '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Vía de Entrada</span>
+                            <span className="font-medium">{client.entryWay || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">Tiempo de Estancia (Meses)</span>
+                            <span className="font-medium">{client.stayDuration || '-'}</span>
+                          </div>
+                          <div>
+                            <span className="text-gray-500 block">¿Está empadronado?</span>
+                            <span className="font-medium">{client.isRegisteredInTownHall || '-'}</span>
+                          </div>
+                          {client.isRegisteredInTownHall === 'Sí' && (
+                            <div>
+                              <span className="text-gray-500 block">Fecha de Empadronamiento</span>
+                              <span className="font-medium">{client.townHallRegistrationDate ? new Date(client.townHallRegistrationDate).toLocaleDateString() : '-'}</span>
+                            </div>
+                          )}
                         </div>
-                        <div>
-                          <span className="text-gray-500 block">Email</span>
-                          <span className="font-medium">{client.email || '-'}</span>
+                      </CardContent>
+                    </Card>
+
+                    <Card>
+                      <CardHeader><CardTitle>Antecedentes Penales</CardTitle></CardHeader>
+                      <CardContent className="space-y-4 text-sm mt-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div>
+                            <span className="text-gray-500 block">¿Tiene antecedentes penales?</span>
+                            <span className="font-medium">{client.hasCriminalRecord || '-'}</span>
+                          </div>
+                          {client.hasCriminalRecord === 'Sí' && (
+                            <>
+                              <div>
+                                <span className="text-gray-500 block">País de los Antecedentes</span>
+                                <span className="font-medium">{client.criminalRecordCountry || '-'}</span>
+                              </div>
+                              <div>
+                                <span className="text-gray-500 block">Fecha de los Antecedentes</span>
+                                <span className="font-medium">{client.criminalRecordDate ? new Date(client.criminalRecordDate).toLocaleDateString() : '-'}</span>
+                              </div>
+                            </>
+                          )}
                         </div>
-                        <div>
-                          <span className="text-gray-500 block">Dirección</span>
-                          <span className="font-medium">{client.direccion || '-'}</span>
-                        </div>
-                        <div>
-                          <span className="text-gray-500 block">Estado Civil</span>
-                          <span className="font-medium">{client.estadoCivil || '-'}</span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
+                      </CardContent>
+                    </Card>
+                  </div>
                 ) : (
                   <div className="space-y-8">
                     <Card>
@@ -391,13 +484,17 @@ export const ExpedientePage = () => {
         </div>
 
         {/* Columna Derecha: Sidebar Sticky */}
-        <div className="lg:col-span-1 space-y-6 lg:sticky lg:top-6 self-start">
-          <ReviewPanel 
-            clientId={client.id} 
-            initialStatus={client.status} 
-            onStatusChange={(newStatus) => setClient({ ...client, status: newStatus as Client['status'] })}
-          />
-          <CommunicationsPanel clientId={client.id} />
+        <div className="lg:col-span-1 flex flex-col gap-6 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
+          <div className="shrink-0">
+            <ReviewPanel 
+              clientId={client.id} 
+              initialStatus={client.status} 
+              onStatusChange={(newStatus) => setClient({ ...client, status: newStatus as Client['status'] })}
+            />
+          </div>
+          <div className="flex-1 min-h-[400px] lg:min-h-0 flex flex-col overflow-hidden pb-4">
+            <CommunicationsPanel clientId={client.id} />
+          </div>
         </div>
       </div>
     </div>
