@@ -25,8 +25,7 @@ export const NotificationDropdown = () => {
 
   const handleAlertClick = (clientId: string) => {
     setIsOpen(false);
-    navigate(`/abogado/expedientes?client=${clientId}`);
-    // In a real implementation, you might open a modal here instead of navigating
+    navigate(`/abogado/expedientes/${clientId}`);
   };
 
   return (
