@@ -5,8 +5,7 @@
 ![Vite](https://img.shields.io/badge/vite-%23646CFF.svg?style=for-the-badge&logo=vite&logoColor=white)
 ![TailwindCSS](https://img.shields.io/badge/tailwindcss-%2338B2AC.svg?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![React Query](https://img.shields.io/badge/-React%20Query-FF4154?style=for-the-badge&logo=react%20query&logoColor=white)
-![Google Cloud](https://img.shields.io/badge/GoogleCloud-%234285F4.svg?style=for-the-badge&logo=google-cloud&logoColor=white)
-![Docker](https://img.shields.io/badge/docker-%230db7ed.svg?style=for-the-badge&logo=docker&logoColor=white)
+![Cloudflare Pages](https://img.shields.io/badge/Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
 
 A modern, highly optimized frontend application for **Platform Migratory**, a streamlined portal designed to manage legal visa procedures efficiently. Built with React 19, Vite, and Tailwind CSS 4, this client provides a seamless experience with dedicated interfaces for both legal professionals and their clients.
 
@@ -58,7 +57,6 @@ Before you begin, ensure you have the following installed:
 
 - Node.js (v18.0.0 or higher recommended)
 - npm (v9.0.0 or higher)
-- Docker (For local containerized deployment)
 
 ## 🚀 Installation & Setup
 
@@ -97,7 +95,7 @@ The application requires specific environment variables to communicate with the 
 
 | Variable | Description | Example |
 |---|---|---|
-| VITE_API_URL | Base URL for the backend API server. Typically http://localhost:3000/api/v1 in development. | http://localhost:3000/api/v1 |
+| VITE_API_URL | Base URL for the backend API. | Dev: `http://localhost:3000/api/v1` · Prod: `https://platform-migratory-backend.onrender.com/api/v1` |
 | VITE_GOOGLE_CLIENT_ID | OAuth 2.0 Client ID for Google Authentication. Must match the backend configuration. | your-id.apps.googleusercontent.com |
 
 Setting up Google OAuth:
@@ -109,6 +107,35 @@ To obtain your VITE_GOOGLE_CLIENT_ID:
 3. Navigate to "APIs & Services" > "Credentials".
 4. Look for the "OAuth 2.0 Client ID" configured as a "Web application".
 
+> Google Cloud Console se sigue usando solo para OAuth (y APIs de Drive/Sheets/Gemini en el backend). El **hosting** del frontend ya no vive en GCP.
+
+## 📦 Deployment
+
+El frontend se despliega como SPA estático en **Cloudflare Pages**, conectado al repo de GitHub.
+
+### Cloudflare Pages (dashboard)
+
+| Setting | Valor |
+|---|---|
+| Framework preset | Vite |
+| Build command | `npm run build` |
+| Build output directory | `dist` |
+| Node version | 18+ (recomendado 20) |
+
+**Environment variables (Production)** — Vite las inyecta en el build:
+
+- `VITE_API_URL` = `https://platform-migratory-backend.onrender.com/api/v1`
+- `VITE_GOOGLE_CLIENT_ID` = el mismo Client ID del backend
+
+El archivo `public/_redirects` hace el fallback SPA (`/* → /index.html`) para que rutas como `/login/success` no den 404.
+
+### Checklist post-deploy (fuera de este repo)
+
+1. Anota la URL `https://<proyecto>.pages.dev`.
+2. En **Render** (backend): `FRONTEND_URL` apuntando a esa URL, y CORS permitiendo ese origen.
+3. En **Google Cloud Console** (OAuth Web Client): añade el origen `https://<proyecto>.pages.dev` en *Authorized JavaScript origins*. El *Authorized redirect URI* sigue siendo el callback del backend en Render (`.../api/v1/auth/google/callback`).
+4. Smoke test: login email, login Google, refresh en una ruta profunda, una llamada API autenticada.
+5. Apaga / elimina el servicio Cloud Run del **frontend** cuando Pages esté verificado.
 
 ## 🛠️ Tech Stack
 
@@ -127,3 +154,5 @@ Forms & Validation: React Hook Form + Zod
 Authentication: @react-oauth/google
 
 Icons & Documents: Lucide React, React-PDF
+
+Hosting: Cloudflare Pages · API: Render
