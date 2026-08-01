@@ -1,9 +1,0 @@
-# 1. Importar TODAS las reglas de .gitignore
-#!include:.gitignore
-
-# 2. Ignorar explícitamente las carpetas de control de versiones y este mismo archivo
-.git
-.gcloudignore
-
-# 3. LA EXCEPCIÓN: Obligar a que SÍ se suba el archivo de producción
-!.env.production
