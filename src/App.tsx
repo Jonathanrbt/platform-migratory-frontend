@@ -2,11 +2,12 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import { Toaster } from 'sonner';
+import { ThemedToaster } from './components/theme/ThemedToaster';
 import { AuthLayout } from './components/layout/AuthLayout';
 import { DashboardLayout } from './components/layout/DashboardLayout';
-import { Loader2 } from 'lucide-react';
+import { LoadingScreen } from './components/ui/LoadingScreen';
 
 // Lazy load pages
 const LoginPage = lazy(() => import('./pages/auth/LoginPage').then(m => ({ default: m.LoginPage })));
@@ -28,16 +29,12 @@ const StatusExplanationPage = lazy(() => import('./pages/common/StatusExplanatio
 
 const queryClient = new QueryClient();
 
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center">
-    <Loader2 className="h-8 w-8 animate-spin text-primary" />
-  </div>
-);
+const PageLoader = () => <LoadingScreen message="Cargando..." />;
 
 const NotFound = () => (
   <div className="min-h-screen flex flex-col items-center justify-center p-4">
-    <h1 className="text-4xl font-bold text-gray-900 mb-2">404</h1>
-    <p className="text-gray-600 mb-6">Página no encontrada</p>
+    <h1 className="text-4xl font-bold text-foreground mb-2">404</h1>
+    <p className="text-muted mb-6">Página no encontrada</p>
     <Navigate to="/" />
   </div>
 );
@@ -45,69 +42,68 @@ const NotFound = () => (
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <Toaster richColors position="top-right" />
-      <AuthProvider>
-        <BrowserRouter>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<Navigate to="/auth/login" replace />} />
-              
-              <Route path="/auth" element={<AuthLayout />}>
-                <Route path="login" element={<LoginPage />} />
-                <Route path="register" element={<RegisterPage />} />
-                <Route path="complete-profile" element={
-                  <ProtectedRoute>
-                    <CompleteProfilePage />
-                  </ProtectedRoute>
-                } />
-              </Route>
+      <ThemeProvider>
+        <ThemedToaster />
+        <AuthProvider>
+          <BrowserRouter>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<Navigate to="/auth/login" replace />} />
 
-              <Route element={<AuthLayout />}>
-                <Route path="/verify-email" element={<VerifyEmailPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
-              </Route>
-              
-              {/* Ruta del callback de Google requerida por el backend */}
-              <Route path="/login/success" element={<GoogleCallbackPage />} />
+                <Route path="/auth" element={<AuthLayout />}>
+                  <Route path="login" element={<LoginPage />} />
+                  <Route path="register" element={<RegisterPage />} />
+                  <Route path="complete-profile" element={
+                    <ProtectedRoute>
+                      <CompleteProfilePage />
+                    </ProtectedRoute>
+                  } />
+                </Route>
 
-              {/* Client Routes */}
-              <Route 
-                path="/cliente" 
-                element={
-                  <ProtectedRoute allowedRoles={['Cliente']}>
-                    <DashboardLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route path="dashboard" element={<ClientDashboard />} />
-                <Route path="wizard" element={<WizardPage />} />
-                <Route path="grupo-familiar" element={<FamilyGroupPage />} />
-                <Route path="documentos" element={<DocumentsPage />} />
-              </Route>
+                <Route element={<AuthLayout />}>
+                  <Route path="/verify-email" element={<VerifyEmailPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                  <Route path="/reset-password" element={<ResetPasswordPage />} />
+                </Route>
 
-              {/* Lawyer Routes */}
-              <Route 
-                path="/abogado" 
-                element={
-                  <ProtectedRoute allowedRoles={['Abogado', 'admin']}>
-                    <DashboardLayout />
-                  </ProtectedRoute>
-                }
-              >
-                <Route path="dashboard" element={<LawyerDashboard />} />
-                <Route path="clientes" element={<ClientesPage />} />
-                <Route path="expedientes/:id" element={<ExpedientePage />} />
-                <Route path="comunicacion" element={<CommunicationTemplatesPage />} />
-              </Route>
+                <Route path="/login/success" element={<GoogleCallbackPage />} />
 
-              <Route path="/estados" element={<StatusExplanationPage />} />
+                <Route
+                  path="/cliente"
+                  element={
+                    <ProtectedRoute allowedRoles={['Cliente']}>
+                      <DashboardLayout />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route path="dashboard" element={<ClientDashboard />} />
+                  <Route path="wizard" element={<WizardPage />} />
+                  <Route path="grupo-familiar" element={<FamilyGroupPage />} />
+                  <Route path="documentos" element={<DocumentsPage />} />
+                </Route>
 
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
-      </AuthProvider>
+                <Route
+                  path="/abogado"
+                  element={
+                    <ProtectedRoute allowedRoles={['Abogado', 'admin']}>
+                      <DashboardLayout />
+                    </ProtectedRoute>
+                  }
+                >
+                  <Route path="dashboard" element={<LawyerDashboard />} />
+                  <Route path="clientes" element={<ClientesPage />} />
+                  <Route path="expedientes/:id" element={<ExpedientePage />} />
+                  <Route path="comunicacion" element={<CommunicationTemplatesPage />} />
+                </Route>
+
+                <Route path="/estados" element={<StatusExplanationPage />} />
+
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </AuthProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

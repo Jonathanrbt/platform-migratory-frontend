@@ -48,4 +48,5 @@ export const storage = {
 export const STORAGE_KEYS = {
   USER: 'user',
   TOKEN: 'token',
+  THEME: 'pm-theme',
 } as const;
