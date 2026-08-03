@@ -1,10 +1,12 @@
-import { useForm } from 'react-hook-form';
+﻿import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useState, useEffect } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { useAuth } from '../../hooks/useAuth';
 import type { User } from '../../types/auth';
 
@@ -24,17 +26,19 @@ export const LoginPage = () => {
   const [error, setError] = useState<string | null>(
     (location.state as Record<string, string>)?.error || searchParams.get('error') || null
   );
-  
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
   const from = location.state?.from?.pathname || '/';
 
   useEffect(() => {
     if (isAuthenticated && user) {
+      setIsTransitioning(true);
       if (!user.documentType || !user.documentNumber) {
         navigate('/auth/complete-profile', { replace: true });
         return;
       }
-      const redirectPath = (user.role === 'Abogado' || user.role === 'admin') 
-        ? '/abogado/dashboard' 
+      const redirectPath = (user.role === 'Abogado' || user.role === 'admin')
+        ? '/abogado/dashboard'
         : '/cliente/dashboard';
       navigate(redirectPath, { replace: true });
     }
@@ -51,9 +55,11 @@ export const LoginPage = () => {
   const onSubmit = async (data: LoginFormValues) => {
     try {
       setError(null);
+      setIsTransitioning(true);
       const loggedUser = await login(data);
       handleRedirect(loggedUser);
     } catch (err: unknown) {
+      setIsTransitioning(false);
       const error = err as { response?: { status?: number; data?: { message?: string } } };
       if (error.response?.status === 403) {
         navigate('/verify-email', { state: { email: data.email } });
@@ -68,23 +74,39 @@ export const LoginPage = () => {
       navigate('/auth/complete-profile', { replace: true });
       return;
     }
-    const redirectPath = from === '/' 
-      ? (loggedUser.role === 'Abogado' || loggedUser.role === 'admin' ? '/abogado/dashboard' : '/cliente/dashboard')
-      : from;
-      
+    const dashboardPath =
+      loggedUser.role === 'Abogado' || loggedUser.role === 'admin'
+        ? '/abogado/dashboard'
+        : '/cliente/dashboard';
+    const redirectPath =
+      !from || from === '/' || from.startsWith('/auth') ? dashboardPath : from;
+
     navigate(redirectPath, { replace: true });
   };
 
   const handleGoogleLogin = () => {
+    setIsTransitioning(true);
     const apiUrl = import.meta.env.VITE_API_URL;
     window.location.href = `${apiUrl}/auth/google/url`;
   };
 
+  if (isTransitioning || isSubmitting) {
+    return <LoadingScreen message="Iniciando sesión..." />;
+  }
+
   return (
     <div className="space-y-6">
+      <Link
+        to="/"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background rounded-md"
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        Volver al inicio
+      </Link>
+
       <div className="text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-gray-900">Bienvenido de nuevo</h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">Bienvenido de nuevo</h2>
+        <p className="mt-2 text-sm text-muted">
           Ingresa tus credenciales para acceder a tu cuenta
         </p>
       </div>
@@ -112,8 +134,8 @@ export const LoginPage = () => {
         />
         
         <div className="flex items-center justify-between text-sm">
-          <label className="flex items-center gap-2 text-gray-600">
-            <input type="checkbox" className="rounded border-gray-300 text-primary focus:ring-primary" />
+          <label className="flex items-center gap-2 text-muted">
+            <input type="checkbox" className="rounded border-border text-primary focus:ring-primary" />
             Recordarme
           </label>
           <Link to="/forgot-password" className="font-medium text-primary hover:text-primary/80">
@@ -121,11 +143,11 @@ export const LoginPage = () => {
           </Link>
         </div>
 
-        <Button 
-          className="w-full" 
-          size="lg" 
-          type="submit" 
-          isLoading={isSubmitting}
+        <Button
+          className="w-full"
+          size="lg"
+          type="submit"
+          disabled={isSubmitting}
         >
           Iniciar Sesión
         </Button>
@@ -133,10 +155,10 @@ export const LoginPage = () => {
 
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-gray-300" />
+          <span className="w-full border-t border-border" />
         </div>
         <div className="relative flex justify-center text-sm uppercase">
-          <span className="bg-background px-2 text-gray-500">O continúa con</span>
+          <span className="bg-background px-2 text-muted">O continúa con</span>
         </div>
       </div>
 
@@ -157,7 +179,7 @@ export const LoginPage = () => {
         </Button>
       </div>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-muted">
         ¿No tienes una cuenta?{' '}
         <Link to="/auth/register" className="font-medium text-primary hover:text-primary/80">
           Regístrate

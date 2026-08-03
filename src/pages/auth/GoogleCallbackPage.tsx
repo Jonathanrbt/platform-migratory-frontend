@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import { Loader2 } from 'lucide-react';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
 
 export const GoogleCallbackPage = () => {
   const [searchParams] = useSearchParams();
@@ -11,8 +11,7 @@ export const GoogleCallbackPage = () => {
   useEffect(() => {
     const token = searchParams.get('token');
     const profileComplete = searchParams.get('profileComplete');
-    
-    // Clean URL to not expose the token visually
+
     if (window.history.replaceState) {
       const cleanUrl = window.location.protocol + "//" + window.location.host + window.location.pathname;
       window.history.replaceState({ path: cleanUrl }, '', cleanUrl);
@@ -26,14 +25,14 @@ export const GoogleCallbackPage = () => {
     const authenticate = async () => {
       try {
         const user = await loginWithToken(token);
-        
+
         if (profileComplete === 'false' || !user.documentType || !user.documentNumber) {
           navigate('/auth/complete-profile', { replace: true });
           return;
         }
 
-        const redirectPath = (user.role === 'Abogado' || user.role === 'admin') 
-          ? '/abogado/dashboard' 
+        const redirectPath = (user.role === 'Abogado' || user.role === 'admin')
+          ? '/abogado/dashboard'
           : '/cliente/dashboard';
         navigate(redirectPath, { replace: true });
       } catch (err) {
@@ -44,10 +43,5 @@ export const GoogleCallbackPage = () => {
     authenticate();
   }, [searchParams, loginWithToken, navigate]);
 
-  return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-4">
-      <Loader2 className="h-8 w-8 animate-spin text-primary mb-4" />
-      <p className="text-gray-600">Completando inicio de sesión...</p>
-    </div>
-  );
+  return <LoadingScreen message="Completando inicio de sesión..." />;
 };

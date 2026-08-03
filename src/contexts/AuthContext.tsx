@@ -6,6 +6,7 @@ import { AuthContext } from './auth';
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  // Solo para bootstrap inicial de sesión — no durante login/register
   const [isLoading, setIsLoading] = useState(true);
 
   const logout = useCallback(() => {
@@ -30,7 +31,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           logout();
         }
       } else if (storedUser) {
-        // Inconsistent state, clean up
         logout();
       }
       setIsLoading(false);
@@ -40,7 +40,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [logout]);
 
   const login = async (credentials: LoginCredentials): Promise<User> => {
-    setIsLoading(true);
     try {
       const response = await authService.login(credentials);
       setUser(response.data.user);
@@ -48,13 +47,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (error) {
       console.error('Login failed', error);
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 
   const loginWithToken = async (token: string): Promise<User> => {
-    setIsLoading(true);
     try {
       storage.set(STORAGE_KEYS.TOKEN, token);
       const response = await authService.getMe();
@@ -64,23 +60,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       storage.remove(STORAGE_KEYS.TOKEN);
       console.error('Login with token failed', error);
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 
   const registerUser = async (userData: Partial<User & { password: string }>): Promise<User> => {
-    setIsLoading(true);
     try {
       const response = await authService.register(userData);
-      // Registration now requires email verification, so we don't set the user/session yet.
-      // The RegisterPage will redirect to /verify-email.
       return response.data.user;
     } catch (error) {
       console.error('Registration failed', error);
       throw error;
-    } finally {
-      setIsLoading(false);
     }
   };
 
