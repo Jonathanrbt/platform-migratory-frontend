@@ -11,10 +11,10 @@ interface AlertProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
   ({ className, variant = 'default', title, children, onClose, ...props }, ref) => {
     const variants = {
-      default: 'bg-blue-50 text-blue-900 border-blue-200',
-      success: 'bg-green-50 text-green-900 border-green-200',
-      warning: 'bg-yellow-50 text-yellow-900 border-yellow-200',
-      error: 'bg-red-50 text-red-900 border-red-200',
+      default: 'bg-primary/10 text-primary border-primary/20',
+      success: 'bg-success/10 text-success border-success/25',
+      warning: 'bg-warning/10 text-warning border-warning/25',
+      error: 'bg-error/10 text-error border-error/25',
     };
 
     const icons = {
@@ -43,7 +43,7 @@ export const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
           <div className="text-sm opacity-90">{children}</div>
         </div>
         {onClose && (
-          <button 
+          <button
             onClick={onClose}
             className="absolute top-4 right-4 text-current opacity-50 hover:opacity-100 transition-opacity"
             aria-label="Cerrar alerta"

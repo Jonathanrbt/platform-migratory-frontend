@@ -16,7 +16,7 @@ interface TabsProps {
 
 export function Tabs({ tabs, activeTab, onChange, className }: TabsProps) {
   return (
-    <div className={cn('border-b border-gray-200', className)}>
+    <div className={cn('border-b border-border', className)}>
       <nav className="-mb-px flex space-x-8" aria-label="Tabs">
         {tabs.map((tab) => {
           const isActive = tab.id === activeTab;
@@ -27,13 +27,13 @@ export function Tabs({ tabs, activeTab, onChange, className }: TabsProps) {
               className={cn(
                 isActive
                   ? 'border-primary text-primary'
-                  : 'border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700',
-                'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium transition-colors'
+                  : 'border-transparent text-muted hover:border-border hover:text-foreground',
+                'group inline-flex items-center border-b-2 py-4 px-1 text-sm font-medium transition-colors duration-150'
               )}
               aria-current={isActive ? 'page' : undefined}
             >
               {tab.icon && (
-                <span className={cn('mr-2', isActive ? 'text-primary' : 'text-gray-400 group-hover:text-gray-500')}>
+                <span className={cn('mr-2', isActive ? 'text-primary' : 'text-muted group-hover:text-foreground')}>
                   {tab.icon}
                 </span>
               )}

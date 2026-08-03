@@ -35,27 +35,26 @@ export const Modal = ({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/50 transition-opacity" 
+      <div
+        className="fixed inset-0 bg-foreground/40 transition-opacity"
         onClick={onClose}
       />
-      
-      {/* Modal Content */}
-      <div className={`relative bg-white rounded-xl shadow-xl w-full p-6 overflow-hidden animate-in fade-in zoom-in duration-200 ${maxWidth}`}>
-        <button 
+
+      <div className={`relative bg-surface rounded-xl shadow-xl border border-border w-full p-6 overflow-hidden ${maxWidth}`}>
+        <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 transition-colors"
+          className="absolute top-4 right-4 text-muted hover:text-foreground transition-colors"
+          aria-label="Cerrar"
         >
           <X size={20} />
         </button>
 
         <div className="mb-6">
-          <h3 className="text-xl font-semibold text-gray-900 mb-2">
+          <h3 className="text-xl font-semibold text-foreground mb-2 font-display">
             {title}
           </h3>
           {description && (
-            <p className="text-gray-500 mb-4">
+            <p className="text-muted mb-4 text-sm">
               {description}
             </p>
           )}
@@ -63,14 +62,14 @@ export const Modal = ({
         </div>
 
         <div className="flex gap-3 justify-end">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             onClick={onClose}
             disabled={isLoading}
           >
             {cancelText}
           </Button>
-          <Button 
+          <Button
             variant={variant === 'danger' ? 'danger' : 'primary'}
             onClick={onConfirm}
             disabled={isConfirmDisabled}
