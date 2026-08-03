@@ -1,10 +1,55 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('pm-theme');
+          var theme = stored ? JSON.parse(stored) : null;
+          var dark =
+            theme === 'dark' ||
+            (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          if (dark) document.documentElement.classList.add('dark');
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>temp_frontend</title>
+    <meta name="color-scheme" content="light dark" />
+    <title>Platform Migratory</title>
+    <meta
+      name="description"
+      content="Platform Migratory — Regularización Extraordinaria 2026. Gestiona tu proceso migratorio de manera simple, segura y 100% digital."
+    />
+    <link rel="canonical" href="https://platform-migratory-frontend.pages.dev/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Platform Migratory" />
+    <meta property="og:title" content="Platform Migratory" />
+    <meta
+      property="og:description"
+      content="Regularización Extraordinaria 2026. Gestiona tu proceso migratorio de manera simple, segura y 100% digital."
+    />
+    <meta property="og:url" content="https://platform-migratory-frontend.pages.dev/" />
+    <meta property="og:image" content="https://platform-migratory-frontend.pages.dev/og-image.jpg" />
+    <meta property="og:locale" content="es_ES" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Platform Migratory" />
+    <meta
+      name="twitter:description"
+      content="Regularización Extraordinaria 2026. Gestiona tu proceso migratorio de manera simple, segura y 100% digital."
+    />
+    <meta name="twitter:image" content="https://platform-migratory-frontend.pages.dev/og-image.jpg" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap"
+      rel="stylesheet"
+    />
   </head>
   <body>
     <div id="root"></div>

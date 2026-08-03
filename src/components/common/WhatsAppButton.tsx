@@ -2,7 +2,7 @@ import React from 'react';
 
 export const WhatsAppButton: React.FC = () => {
   const phoneNumber = '34600939680';
-  const message = 'Hola equipo de Migratory. Tengo una consulta sobre mi proceso de regularización en la plataforma.';
+  const message = 'Hola equipo de Platform Migratory. Tengo una consulta sobre mi proceso de regularización en la plataforma.';
   const encodedMessage = encodeURIComponent(message);
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
 
