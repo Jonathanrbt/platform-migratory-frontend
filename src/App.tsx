@@ -26,6 +26,7 @@ const LawyerDashboard = lazy(() => import('./pages/abogado/DashboardPage').then(
 const ExpedientePage = lazy(() => import('./pages/abogado/ExpedientePage').then(m => ({ default: m.ExpedientePage })));
 const CommunicationTemplatesPage = lazy(() => import('./pages/abogado/CommunicationTemplatesPage').then(m => ({ default: m.CommunicationTemplatesPage })));
 const StatusExplanationPage = lazy(() => import('./pages/common/StatusExplanationPage').then(m => ({ default: m.StatusExplanationPage })));
+const LandingGate = lazy(() => import('./pages/landing/LandingGate').then(m => ({ default: m.LandingGate })));
 
 const queryClient = new QueryClient();
 
@@ -48,7 +49,7 @@ function App() {
           <BrowserRouter>
             <Suspense fallback={<PageLoader />}>
               <Routes>
-                <Route path="/" element={<Navigate to="/auth/login" replace />} />
+                <Route path="/" element={<LandingGate />} />
 
                 <Route path="/auth" element={<AuthLayout />}>
                   <Route path="login" element={<LoginPage />} />
