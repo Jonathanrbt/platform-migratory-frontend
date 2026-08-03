@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { WizardProgress } from './WizardProgress';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '../ui/Card';
 import { Button } from '../ui/Button';
@@ -41,7 +41,7 @@ export const WizardLayout = ({
         <CardContent>
           {children}
         </CardContent>
-        <CardFooter className="flex justify-between border-t bg-gray-50/50 p-6">
+        <CardFooter className="flex justify-between border-t border-border bg-background/50 p-6">
           <Button 
             variant="secondary" 
             onClick={onBack} 

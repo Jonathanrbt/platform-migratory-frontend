@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+﻿import { useState, useRef } from 'react';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Alert } from '../ui/Alert';
@@ -181,17 +181,17 @@ export const DocumentCard = ({
 
           <div className="flex-1 min-w-0 space-y-3">
             <div>
-              <h4 className="font-medium text-gray-900">{title}</h4>
-              {description && <p className="text-sm text-gray-500 mt-1">{description}</p>}
+              <h4 className="font-medium text-foreground">{title}</h4>
+              {description && <p className="text-sm text-muted mt-1">{description}</p>}
             </div>
 
             {currentStatus === 'idle' && (
-              <p className="text-xs text-gray-400 font-medium">Formato obligatorio: PDF (Max. 4MB)</p>
+              <p className="text-xs text-muted font-medium">Formato obligatorio: PDF (Max. 4MB)</p>
             )}
 
             {fileName && currentStatus === 'Correcto' && (
-              <div className="flex items-center gap-2 text-sm text-gray-600 bg-gray-50 px-3 py-2 rounded-md border border-gray-100">
-                <FileText size={16} className="text-gray-400" />
+              <div className="flex items-center gap-2 text-sm text-muted bg-background px-3 py-2 rounded-md border border-border">
+                <FileText size={16} className="text-muted" />
                 <span className="truncate max-w-[200px] font-medium">{fileName}</span>
               </div>
             )}
@@ -202,10 +202,10 @@ export const DocumentCard = ({
                   <RefreshCw size={14} className="animate-spin" />
                   Analizando documento con IA...
                 </div>
-                <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                   <div className="h-full bg-primary w-2/3 animate-[shimmer_1s_infinite]" />
                 </div>
-                <p className="text-xs text-gray-500">Evaluando legibilidad, formato y validez legal.</p>
+                <p className="text-xs text-muted">Evaluando legibilidad, formato y validez legal.</p>
               </div>
             )}
 
@@ -221,7 +221,7 @@ export const DocumentCard = ({
                         e.preventDefault();
                         setIsErrorExpanded(!isErrorExpanded);
                       }}
-                      className="text-xs mt-1 font-medium underline hover:text-red-800 text-red-600 self-end shrink-0"
+                      className="text-xs mt-1 font-medium underline hover:text-error text-error self-end shrink-0"
                     >
                       {isErrorExpanded ? 'Ver menos' : 'Leer más'}
                     </button>
@@ -248,7 +248,7 @@ export const DocumentCard = ({
                         e.preventDefault();
                         setIsErrorExpanded(!isErrorExpanded);
                       }}
-                      className="text-xs mt-1 font-medium underline hover:text-yellow-800 text-yellow-700 self-end shrink-0"
+                      className="text-xs mt-1 font-medium underline hover:text-warning text-warning self-end shrink-0"
                     >
                       {isErrorExpanded ? 'Ver menos' : 'Leer más'}
                     </button>
@@ -259,11 +259,11 @@ export const DocumentCard = ({
 
             {confidence !== undefined && (
               <div className="space-y-1 mt-2">
-                <div className="flex justify-between items-center text-xs text-gray-500">
+                <div className="flex justify-between items-center text-xs text-muted">
                   <span>Confianza IA</span>
                   <span>{Math.round(confidence * 100)}%</span>
                 </div>
-                <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
                   <div 
                     className={cn(
                       "h-full rounded-full transition-all duration-500",
@@ -307,7 +307,7 @@ export const DocumentCard = ({
                         size="sm" 
                         variant="danger" 
                         onClick={() => setIsDeleteModalOpen(true)} 
-                        className="bg-red-50 text-red-600 hover:bg-red-100 border-red-100"
+                        className="bg-error/10 text-error hover:bg-error/15 border-error/20"
                       >
                         <Trash2 size={16} />
                       </Button>

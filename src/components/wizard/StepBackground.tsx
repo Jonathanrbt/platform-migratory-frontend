@@ -1,4 +1,4 @@
-import { useForm, useWatch } from 'react-hook-form';
+﻿import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
@@ -38,7 +38,7 @@ export const StepBackground = ({ defaultValues, onSubmit, isReadOnly }: StepBack
     <form id="step-background" onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       <div className="space-y-4">
         <h3 className="text-lg font-medium">Antecedentes Penales</h3>
-        <p className="text-sm text-gray-500">
+        <p className="text-sm text-muted">
           ¿Tienes antecedentes penales en España o en tu país de origen en los últimos 5 años?
         </p>
         

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { Button } from '../../components/ui/Button';
 import { authService } from '../../services/authService';
@@ -77,8 +77,8 @@ export const VerifyEmailPage = () => {
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-gray-900">Verifica tu correo</h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">Verifica tu correo</h2>
+        <p className="mt-2 text-sm text-muted">
           Hemos enviado un código de 6 dígitos a <span className="font-medium">{email}</span>
         </p>
       </div>
@@ -92,7 +92,7 @@ export const VerifyEmailPage = () => {
             render={({ slots }) => (
               <div className="flex gap-2">
                 {slots.map((slot, index) => (
-                  <div key={index} className={`w-12 h-14 text-2xl flex items-center justify-center border rounded-md ${slot.isActive ? 'border-primary ring-2 ring-primary/20' : 'border-gray-300'}`}>
+                  <div key={index} className={`w-12 h-14 text-2xl flex items-center justify-center border rounded-md ${slot.isActive ? 'border-primary ring-2 ring-primary/20' : 'border-border'}`}>
                     {slot.char !== null ? slot.char : ''}
                   </div>
                 ))}
@@ -113,10 +113,10 @@ export const VerifyEmailPage = () => {
       </form>
 
       <div className="text-center">
-        <p className="text-sm text-gray-600">
+        <p className="text-sm text-muted">
           ¿No recibiste el código?{' '}
           {timer > 0 ? (
-            <span className="text-gray-400">Reenviar en {timer}s</span>
+            <span className="text-muted">Reenviar en {timer}s</span>
           ) : (
             <button 
               type="button"

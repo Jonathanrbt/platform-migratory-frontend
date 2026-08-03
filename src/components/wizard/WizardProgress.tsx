@@ -1,4 +1,4 @@
-import { cn } from '../../utils/cn';
+﻿import { cn } from '../../utils/cn';
 import { Check } from 'lucide-react';
 
 interface WizardProgressProps {
@@ -28,8 +28,8 @@ export const WizardProgress = ({ currentStep, totalSteps, steps = [] }: WizardPr
                 className={cn(
                   "w-8 h-8 rounded-full flex items-center justify-center border-2 transition-colors duration-300 font-semibold text-sm",
                   isCompleted ? "bg-primary border-primary text-white" :
-                  isCurrent ? "bg-white border-primary text-primary" :
-                  "bg-white border-gray-300 text-gray-400"
+                  isCurrent ? "bg-surface border-primary text-primary" :
+                  "bg-surface border-border text-muted"
                 )}
               >
                 {isCompleted ? <Check size={16} /> : stepNumber}
@@ -37,7 +37,7 @@ export const WizardProgress = ({ currentStep, totalSteps, steps = [] }: WizardPr
               {steps[index] && (
                 <span className={cn(
                   "text-xs font-medium absolute top-10 w-32 text-center transition-colors duration-300",
-                  isCurrent ? "text-primary" : "text-gray-500"
+                  isCurrent ? "text-primary" : "text-muted"
                 )}>
                   {steps[index]}
                 </span>

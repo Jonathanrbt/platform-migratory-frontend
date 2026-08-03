@@ -74,23 +74,23 @@ export function CommunicationsPanel({ clientId }: CommunicationsPanelProps) {
       <CardContent className="flex-1 flex flex-col min-h-0 space-y-4 pb-6">
         <div className="flex-1 overflow-y-auto pr-2 flex flex-col-reverse gap-4 custom-scrollbar">
           {isLoading ? (
-            <span className="text-gray-500 text-sm">Cargando notas...</span>
+            <span className="text-muted text-sm">Cargando notas...</span>
           ) : notes.length === 0 ? (
-            <span className="text-gray-500 text-sm">No hay comunicaciones aún.</span>
+            <span className="text-muted text-sm">No hay comunicaciones aún.</span>
           ) : (
             notes.map((note) => {
               const isResolved = note.status === 'Resolved';
               return (
-                <div key={note.id || Math.random().toString()} className={`${isResolved ? 'bg-green-50' : 'bg-blue-50'} p-3 rounded-lg space-y-1 relative`}>
+                <div key={note.id || Math.random().toString()} className={`${isResolved ? 'bg-success/10' : 'bg-primary/10'} p-3 rounded-lg space-y-1 relative`}>
                   <div className="flex justify-between items-center">
-                    <span className={`font-bold text-xs ${isResolved ? 'text-green-700' : 'text-primary'}`}>{note.lawyerName || 'Abogado Principal'}</span>
-                    <span className="text-[10px] text-gray-400 font-medium">
+                    <span className={`font-bold text-xs ${isResolved ? 'text-success' : 'text-primary'}`}>{note.lawyerName || 'Abogado Principal'}</span>
+                    <span className="text-[10px] text-muted font-medium">
                       {note.date ? new Date(note.date).toLocaleString() : 'Fecha desconocida'}
                     </span>
                   </div>
-                  <p className="text-sm">{note.note}</p>
+                  <p className="text-sm text-foreground">{note.note}</p>
                   {isResolved && (
-                    <div className="flex items-center gap-1 text-[10px] font-medium text-green-600 mt-1">
+                    <div className="flex items-center gap-1 text-[10px] font-medium text-success mt-1">
                       <CheckCircle2 size={12} />
                       <span>Realizada por el cliente</span>
                     </div>
@@ -100,14 +100,14 @@ export function CommunicationsPanel({ clientId }: CommunicationsPanelProps) {
             })
           )}
         </div>
-        <div className="flex gap-2 shrink-0 pt-2 border-t border-gray-100">
-          <input 
-            type="text" 
+        <div className="flex gap-2 shrink-0 pt-2 border-t border-border">
+          <input
+            type="text"
             value={newNote}
             onChange={(e) => setNewNote(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Redacta una nota al cliente..."
-            className="flex-1 h-10 border border-gray-300 rounded-md px-3 text-sm outline-none focus:ring-2 focus:ring-primary"
+            className="flex-1 h-10 border border-border rounded-md px-3 text-sm bg-surface outline-none focus:ring-2 focus:ring-ring"
           />
           <Button size="sm" onClick={handleSend} disabled={isSending || !newNote.trim()}>
             {isSending ? '...' : 'Enviar'}

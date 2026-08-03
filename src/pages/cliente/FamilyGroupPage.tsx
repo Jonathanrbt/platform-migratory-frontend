@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Users, Search, Trash2, ArrowRight, Plus } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '../../components/ui/Card';
@@ -11,6 +11,7 @@ import { FamilyMemberCard } from '../../components/family/FamilyMemberCard';
 import { AddMemberModal } from '../../components/family/AddMemberModal';
 import { familyService, type UserSearchResponse, type CreateFamilyPayload } from '../../services/familyService';
 import { useAuth } from '../../hooks/useAuth';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
 
 export const FamilyGroupPage = () => {
   const { user } = useAuth();
@@ -135,11 +136,7 @@ export const FamilyGroupPage = () => {
   // If not, show Wizard
   
   if (isLoadingDetails) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
-      </div>
-    );
+    return <LoadingScreen fullScreen={false} message="Cargando grupo familiar..." />;
   }
 
   const showDashboard = familyDetails?.hasFamily && familyDetails.family;
@@ -151,14 +148,14 @@ export const FamilyGroupPage = () => {
         {/* Dashboard Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-2">
+            <h1 className="text-3xl font-bold text-foreground flex items-center gap-2">
               <Users className="text-primary" size={32} />
               {familyData.familyName}
             </h1>
             <div className="flex items-center gap-2 mt-1">
-              <p className="text-gray-500">Gestión del núcleo familiar y estado de trámites.</p>
-              <span className="text-gray-300">•</span>
-              <p className="text-xs text-gray-400">Creado el {new Date(familyData.createdAt).toLocaleDateString()}</p>
+              <p className="text-muted">Gestión del núcleo familiar y estado de trámites.</p>
+              <span className="text-muted">•</span>
+              <p className="text-xs text-muted">Creado el {new Date(familyData.createdAt).toLocaleDateString()}</p>
             </div>
           </div>
           
@@ -222,11 +219,11 @@ export const FamilyGroupPage = () => {
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
+        <h1 className="text-2xl font-bold text-foreground flex items-center gap-2">
           <Users className="text-primary" />
           Crear Grupo Familiar
         </h1>
-        <p className="text-gray-500 mt-1">Busca y añade a los miembros de tu familia para gestionar sus trámites conjuntamente.</p>
+        <p className="text-muted mt-1">Busca y añade a los miembros de tu familia para gestionar sus trámites conjuntamente.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -259,8 +256,8 @@ export const FamilyGroupPage = () => {
               {foundUser && (
                 <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 flex items-center justify-between animate-in fade-in slide-in-from-top-2">
                   <div className="space-y-1">
-                    <p className="font-semibold text-gray-900">{foundUser.fullName}</p>
-                    <p className="text-sm text-gray-600">{foundUser.email}</p>
+                    <p className="font-semibold text-foreground">{foundUser.fullName}</p>
+                    <p className="text-sm text-muted">{foundUser.email}</p>
                     <Badge variant="outline" className="text-[10px] uppercase">
                       {foundUser.document?.type}: {foundUser.document?.number}
                     </Badge>
@@ -296,14 +293,14 @@ export const FamilyGroupPage = () => {
             <CardContent className="flex-1">
               <div className="space-y-3">
                 {/* Admin (Current User) */}
-                <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
+                <div className="flex items-center justify-between p-3 bg-background rounded-lg border border-border">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary text-xs font-bold">
                       YO
                     </div>
                     <div>
-                      <p className="font-medium text-gray-900">{user?.firstName} {user?.lastName} (Tú)</p>
-                      <p className="text-xs text-gray-500">Administrador</p>
+                      <p className="font-medium text-foreground">{user?.firstName} {user?.lastName} (Tú)</p>
+                      <p className="text-xs text-muted">Administrador</p>
                     </div>
                   </div>
                   <Badge>Admin</Badge>
@@ -311,19 +308,19 @@ export const FamilyGroupPage = () => {
 
                 {/* Added Members */}
                 {members.map((member, idx) => (
-                  <div key={member.id} className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-200 group hover:border-primary/30 transition-colors">
+                  <div key={member.id} className="flex items-center justify-between p-3 bg-surface rounded-lg border border-border group hover:border-primary/30 transition-colors">
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-500 text-xs font-bold">
+                      <div className="w-8 h-8 rounded-full bg-background flex items-center justify-center text-muted text-xs font-bold">
                         {idx + 1}
                       </div>
                       <div>
-                        <p className="font-medium text-gray-900">{member.fullName}</p>
-                        <p className="text-xs text-gray-500">{member.document?.number}</p>
+                        <p className="font-medium text-foreground">{member.fullName}</p>
+                        <p className="text-xs text-muted">{member.document?.number}</p>
                       </div>
                     </div>
                     <button 
                       onClick={() => handleRemoveMemberFromWizard(member.id)}
-                      className="text-gray-400 hover:text-error transition-colors p-2"
+                      className="text-muted hover:text-error transition-colors p-2"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -331,7 +328,7 @@ export const FamilyGroupPage = () => {
                 ))}
 
                 {members.length === 0 && (
-                  <div className="text-center py-8 text-gray-400 border-2 border-dashed border-gray-200 rounded-lg">
+                  <div className="text-center py-8 text-muted border-2 border-dashed border-border rounded-lg">
                     <Users className="mx-auto w-8 h-8 mb-2 opacity-50" />
                     <p className="text-sm">Busca y añade miembros</p>
                   </div>
@@ -366,7 +363,7 @@ export const FamilyGroupPage = () => {
       >
         <div className="space-y-4 py-4">
           <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">Nombre del Grupo</label>
+            <label className="text-sm font-medium text-foreground mb-1 block">Nombre del Grupo</label>
             <Input 
               value={familyName}
               onChange={(e) => setFamilyName(e.target.value)}
@@ -374,9 +371,9 @@ export const FamilyGroupPage = () => {
             />
           </div>
           
-          <div className="bg-gray-50 p-3 rounded-lg text-sm space-y-2 max-h-40 overflow-y-auto">
-            <p className="font-medium text-gray-700">Miembros a incluir ({members.length + 1}):</p>
-            <ul className="list-disc list-inside text-gray-600 pl-2">
+          <div className="bg-background p-3 rounded-lg text-sm space-y-2 max-h-40 overflow-y-auto">
+            <p className="font-medium text-foreground">Miembros a incluir ({members.length + 1}):</p>
+            <ul className="list-disc list-inside text-muted pl-2">
               <li>{user?.firstName} {user?.lastName} (Admin)</li>
               {members.map((m, i) => (
                 <li key={i}>{m.fullName} ({m.document?.number})</li>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { lawyerService } from '../../services/lawyerService';
 import { Document, Page, pdfjs } from 'react-pdf';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
@@ -67,8 +67,8 @@ export function DocumentViewer({ documentId, confidence }: DocumentViewerProps) 
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-[600px] bg-red-50 border border-red-200 rounded-lg">
-        <span className="text-red-500">{error}</span>
+      <div className="flex items-center justify-center h-[600px] bg-error/10 border border-error/25 rounded-lg">
+        <span className="text-error">{error}</span>
       </div>
     );
   }
@@ -76,11 +76,11 @@ export function DocumentViewer({ documentId, confidence }: DocumentViewerProps) 
   const hasInsights = confidence !== undefined;
 
   return (
-    <div className={cn("flex flex-col md:flex-row gap-4 border border-gray-200 rounded-lg overflow-hidden bg-gray-50", hasInsights ? "h-[700px]" : "h-[600px]")}>
+    <div className={cn("flex flex-col md:flex-row gap-4 border border-border rounded-lg overflow-hidden bg-background", hasInsights ? "h-[700px]" : "h-[600px]")}>
       <div className={cn("flex-1 overflow-auto p-4 flex flex-col items-center relative", hasInsights && "md:w-2/3")}>
         {isLoading && !pdfUrl && (
-          <div className="absolute inset-0 flex items-center justify-center bg-gray-50/80 z-10">
-            <span className="text-gray-500 animate-pulse">Cargando documento...</span>
+          <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
+            <span className="text-muted animate-pulse">Cargando documento...</span>
           </div>
         )}
         
@@ -100,7 +100,7 @@ export function DocumentViewer({ documentId, confidence }: DocumentViewerProps) 
             <Document
               file={pdfUrl}
               onLoadSuccess={onDocumentLoadSuccess}
-              loading={<div className="p-8 text-gray-500">Renderizando PDF...</div>}
+              loading={<div className="p-8 text-muted">Renderizando PDF...</div>}
               className="max-w-full drop-shadow-md"
             >
               <Page 
@@ -113,11 +113,11 @@ export function DocumentViewer({ documentId, confidence }: DocumentViewerProps) 
             </Document>
 
             {numPages && numPages > 1 && (
-              <div className="flex items-center gap-4 mt-4 bg-white px-4 py-2 rounded-full shadow-sm">
+              <div className="flex items-center gap-4 mt-4 bg-surface px-4 py-2 rounded-full shadow-sm">
                 <button
                   disabled={pageNumber <= 1}
                   onClick={() => setPageNumber(prev => prev - 1)}
-                  className="p-1 rounded-full hover:bg-gray-100 disabled:opacity-50"
+                  className="p-1 rounded-full hover:bg-background disabled:opacity-50"
                 >
                   <ChevronLeft size={20} />
                 </button>
@@ -127,7 +127,7 @@ export function DocumentViewer({ documentId, confidence }: DocumentViewerProps) 
                 <button
                   disabled={pageNumber >= numPages}
                   onClick={() => setPageNumber(prev => prev + 1)}
-                  className="p-1 rounded-full hover:bg-gray-100 disabled:opacity-50"
+                  className="p-1 rounded-full hover:bg-background disabled:opacity-50"
                 >
                   <ChevronRight size={20} />
                 </button>
@@ -138,7 +138,7 @@ export function DocumentViewer({ documentId, confidence }: DocumentViewerProps) 
       </div>
 
       {hasInsights && (
-        <div className="w-full md:w-1/3 bg-white border-l border-gray-200 p-4 overflow-y-auto">
+        <div className="w-full md:w-1/3 bg-surface border-l border-border p-4 overflow-y-auto">
           <h4 className="font-semibold text-lg mb-4 flex items-center gap-2">
             <AlertCircle className="text-primary" size={20} />
             Insights de IA
@@ -147,10 +147,10 @@ export function DocumentViewer({ documentId, confidence }: DocumentViewerProps) 
           {confidence !== undefined && (
             <div className="mb-6">
               <div className="flex justify-between items-center mb-1">
-                <span className="text-sm font-medium text-gray-700">Nivel de Confianza</span>
+                <span className="text-sm font-medium text-foreground">Nivel de Confianza</span>
                 <span className="text-sm font-bold">{Math.round(confidence * 100)}%</span>
               </div>
-              <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+              <div className="h-2 w-full bg-background rounded-full overflow-hidden">
                 <div 
                   className={cn(
                     "h-full rounded-full transition-all duration-500",
@@ -160,7 +160,7 @@ export function DocumentViewer({ documentId, confidence }: DocumentViewerProps) 
                   style={{ width: `${Math.round(confidence * 100)}%` }}
                 />
               </div>
-              <p className="text-xs text-gray-500 mt-2">
+              <p className="text-xs text-muted mt-2">
                 Probabilidad de que el documento sea válido y cumpla con los requisitos.
               </p>
             </div>

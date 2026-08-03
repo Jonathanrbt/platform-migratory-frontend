@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+﻿import { useState, useRef, useEffect } from 'react';
 import { Bell } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientNotes } from '../../hooks/useClientNotes';
@@ -38,19 +38,19 @@ export const ClientNotificationDropdown = () => {
       <Button
         variant="ghost"
         size="sm"
-        className="relative text-gray-500"
+        className="relative text-muted"
         onClick={() => setIsOpen(!isOpen)}
       >
         <Bell size={20} />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full border-2 border-white" />
+          <span className="absolute top-1 right-1 w-2.5 h-2.5 bg-error rounded-full border-2 border-surface" />
         )}
       </Button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-100 z-50 overflow-hidden">
-          <div className="p-3 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-            <h3 className="font-semibold text-sm text-gray-900">Notificaciones</h3>
+        <div className="absolute right-0 mt-2 w-80 bg-surface rounded-lg shadow-lg border border-border z-50 overflow-hidden">
+          <div className="p-3 border-b border-border bg-background flex justify-between items-center">
+            <h3 className="font-semibold text-sm text-foreground">Notificaciones</h3>
             {unreadCount > 0 && (
               <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">
                 {unreadCount} nuevas
@@ -60,10 +60,10 @@ export const ClientNotificationDropdown = () => {
 
           <div className="max-h-[300px] overflow-y-auto">
             {isLoading ? (
-              <div className="p-4 text-center text-sm text-gray-500">Cargando...</div>
+              <div className="p-4 text-center text-sm text-muted">Cargando...</div>
             ) : pendingNotes.length === 0 ? (
-              <div className="p-8 text-center text-sm text-gray-500 flex flex-col items-center gap-2">
-                <Bell size={24} className="text-gray-300" />
+              <div className="p-8 text-center text-sm text-muted flex flex-col items-center gap-2">
+                <Bell size={24} className="text-muted" />
                 <p>No tienes observaciones nuevas</p>
               </div>
             ) : (
@@ -72,17 +72,17 @@ export const ClientNotificationDropdown = () => {
                   <button
                     key={note.id}
                     onClick={() => handleNoteClick(note.id)}
-                    className="w-full text-left p-4 hover:bg-gray-50 transition-colors flex flex-col gap-1"
+                    className="w-full text-left p-4 hover:bg-background transition-colors flex flex-col gap-1"
                   >
                     <div className="flex justify-between items-start">
-                      <span className="font-medium text-sm text-gray-900">
+                      <span className="font-medium text-sm text-foreground">
                         {note.lawyerName ? `Abogado: ${note.lawyerName}` : 'Observación'}
                       </span>
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-muted">
                         {new Date(note.date).toLocaleDateString()}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-600 line-clamp-2">{note.note}</p>
+                    <p className="text-sm text-muted line-clamp-2">{note.note}</p>
                   </button>
                 ))}
               </div>

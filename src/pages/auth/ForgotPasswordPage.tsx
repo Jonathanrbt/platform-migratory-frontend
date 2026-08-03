@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -41,8 +41,8 @@ export const ForgotPasswordPage = () => {
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-gray-900">Recuperar contraseña</h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">Recuperar contraseña</h2>
+        <p className="mt-2 text-sm text-muted">
           Ingresa tu correo y te enviaremos un código para restablecerla
         </p>
       </div>
@@ -72,7 +72,7 @@ export const ForgotPasswordPage = () => {
         </Button>
       </form>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-muted">
         ¿Recordaste tu contraseña?{' '}
         <Link to="/auth/login" className="font-medium text-primary hover:text-primary/80">
           Inicia Sesión

@@ -1,4 +1,4 @@
-import { useForm, useWatch } from 'react-hook-form';
+﻿import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
@@ -67,10 +67,10 @@ export const StepSituation = ({ defaultValues, onSubmit, isReadOnly }: StepSitua
         />
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700">Vía de Entrada</label>
+          <label className="text-sm font-medium text-foreground">Vía de Entrada</label>
           <select disabled={isReadOnly} 
             {...register("entryWay")}
-            className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="flex h-10 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <option value="">Selecciona una opción</option>
             <option value="Aérea">Aérea</option>
@@ -88,7 +88,7 @@ export const StepSituation = ({ defaultValues, onSubmit, isReadOnly }: StepSitua
         />
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700">¿Estás empadronado/a?</label>
+          <label className="text-sm font-medium text-foreground">¿Estás empadronado/a?</label>
           <div className="flex items-center space-x-4 h-10">
             <label className="flex items-center space-x-2 cursor-pointer">
               <input disabled={isReadOnly} type="radio" value="Sí" {...register("isRegisteredInTownHall")} className="text-primary focus:ring-primary" />

@@ -7,7 +7,8 @@ import { Modal } from '../../components/ui/Modal';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientProfile, useClientProgress, useSubmitApplication } from '../../hooks/useClients';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, AlertCircle, Send, FileText, Upload } from 'lucide-react';
+import { AlertCircle, Send, FileText, Upload } from 'lucide-react';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import type { ClientStatus } from '../../types/client';
 import { ClientNotesViewer } from '../../components/dashboard/ClientNotesViewer';
 
@@ -94,11 +95,7 @@ export const ClientDashboard = () => {
   const { mutate: submitApplication, isPending: isSubmitting } = useSubmitApplication();
 
   if (isClientLoading || (client && isProgressLoading)) {
-    return (
-      <div className="h-[60vh] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <LoadingScreen fullScreen={false} message="Cargando tu panel..." />;
   }
 
   if (error) {
@@ -139,10 +136,10 @@ export const ClientDashboard = () => {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-gray-900">
-          Hola, {user?.firstName || 'Usuario'} 👋
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+          Hola, {user?.firstName || 'Usuario'}
         </h1>
-        <p className="text-gray-500">Bienvenido a tu panel de control migratorio.</p>
+        <p className="text-muted">Bienvenido a tu panel de control migratorio.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -157,12 +154,12 @@ export const ClientDashboard = () => {
             <div className="space-y-4">
               <div className="space-y-2">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-500 font-medium">Progreso General</span>
+                  <span className="text-muted font-medium">Progreso General</span>
                   <span className="font-bold text-primary">{progress.totalProgress}%</span>
                 </div>
-                <div className="h-3 w-full bg-gray-100 rounded-full overflow-hidden border border-gray-200">
-                  <div 
-                    className="h-full bg-primary transition-all duration-500 ease-in-out" 
+                <div className="h-3 w-full bg-background rounded-full overflow-hidden border border-border">
+                  <div
+                    className="h-full bg-primary transition-all duration-500 ease-out"
                     style={{ width: `${progress.totalProgress}%` }}
                   />
                 </div>
@@ -170,25 +167,25 @@ export const ClientDashboard = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <div className="flex justify-between text-xs text-gray-500">
+                  <div className="flex justify-between text-xs text-muted">
                     <span>Formulario</span>
                     <span>{progress.formProgress}/50%</span>
                   </div>
-                  <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-blue-500 transition-all duration-500" 
+                  <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-primary/70 transition-all duration-500"
                       style={{ width: `${(progress.formProgress / 50) * 100}%` }}
                     />
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <div className="flex justify-between text-xs text-gray-500">
+                  <div className="flex justify-between text-xs text-muted">
                     <span>Documentos</span>
                     <span>{progress.docsProgress}/50%</span>
                   </div>
-                  <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
-                    <div 
-                      className="h-full bg-green-500 transition-all duration-500" 
+                  <div className="h-1.5 w-full bg-background rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-success transition-all duration-500"
                       style={{ width: `${(progress.docsProgress / 50) * 100}%` }}
                     />
                   </div>
@@ -196,10 +193,7 @@ export const ClientDashboard = () => {
               </div>
             </div>
 
-            <Alert 
-              variant={statusConfig.alertVariant} 
-              className="border-l-4"
-            >
+            <Alert variant={statusConfig.alertVariant}>
               <p className="text-sm font-medium">{statusConfig.message}</p>
             </Alert>
 
@@ -275,7 +269,7 @@ export const ClientDashboard = () => {
               Atención: Después de enviar tu solicitud, no podrás hacer cambios en tus datos ni subir nuevos documentos hasta que sean revisados por un abogado.
             </p>
           </div>
-          <p className="text-gray-600 text-sm">
+          <p className="text-muted text-sm">
             ¿Estás seguro de que deseas enviar tu expediente a revisión?
           </p>
         </div>

@@ -1,4 +1,4 @@
-import { useForm, useWatch } from 'react-hook-form';
+﻿import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Input } from '../ui/Input';
@@ -86,7 +86,7 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
         />
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700">Tipo de Documento</label>
+          <label className="text-sm font-medium text-foreground">Tipo de Documento</label>
           <select disabled={isReadOnly}
             {...register("documentType", {
               onChange: (e) => {
@@ -95,7 +95,7 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
                 }
               }
             })}
-            className={`flex h-10 w-full rounded-md border bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${errors.documentType ? "border-red-300" : "border-gray-300"}`}
+            className={`flex h-10 w-full rounded-md border bg-surface px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${errors.documentType ? "border-error" : "border-border"}`}
           >
             <option value="">Selecciona una opción</option>
             <option value="DNI">DNI</option>
@@ -104,7 +104,7 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
             <option value="TIE">TIE</option>
             <option value="Otro">Otro</option>
           </select>
-          {errors.documentType && <p className="mt-1 text-xs text-red-500 font-medium">{errors.documentType.message}</p>}
+          {errors.documentType && <p className="mt-1 text-xs text-error font-medium">{errors.documentType.message}</p>}
         </div>
 
         {selectedType === 'Otro' && (
@@ -131,10 +131,10 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
         />
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700">Sexo</label>
+          <label className="text-sm font-medium text-foreground">Sexo</label>
           <select disabled={isReadOnly} 
             {...register("sexo")}
-            className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="flex h-10 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <option value="">Selecciona una opción</option>
             <option value="Masculino">Masculino</option>
@@ -145,10 +145,10 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
         </div>
 
         <div className="space-y-2">
-          <label className="text-sm font-medium text-gray-700">Estado Civil</label>
+          <label className="text-sm font-medium text-foreground">Estado Civil</label>
           <select disabled={isReadOnly} 
             {...register("estadoCivil")}
-            className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+            className="flex h-10 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
           >
             <option value="">Selecciona una opción</option>
             <option value="Soltero/a">Soltero/a</option>
@@ -192,7 +192,7 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
       </div>
 
       <div className="border-t pt-6 space-y-4">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-gray-500">Dirección en España</h3>
+        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">Dirección en España</h3>
         <Input disabled={isReadOnly} 
           label="Calle, Número, Piso" 
           placeholder="Calle Mayor 1, 3º Izq" 
@@ -202,12 +202,12 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Provincia</label>
+            <label className="text-sm font-medium text-foreground">Provincia</label>
             <select disabled={isReadOnly} 
               {...register("province", {
                 onChange: () => setValue("municipality", "")
               })}
-              className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              className="flex h-10 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
               <option value="">Selecciona provincia</option>
               {PROVINCES.map(p => <option key={p} value={p}>{p}</option>)}
@@ -216,12 +216,12 @@ export const StepPersonalData = ({ defaultValues, onSubmit, isReadOnly }: StepPe
           </div>
 
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Municipio</label>
+            <label className="text-sm font-medium text-foreground">Municipio</label>
             <select 
               key={selectedProvince || "empty"}
               disabled={isReadOnly || !selectedProvince} 
               {...register("municipality")}
-              className="flex h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:bg-gray-100"
+              className="flex h-10 w-full rounded-md border border-border bg-surface px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:bg-background"
             >
               <option value="">Selecciona municipio</option>
               {availableMunicipalities.map(m => <option key={m} value={m}>{m}</option>)}

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { WizardLayout } from '../../components/wizard/WizardLayout';
@@ -8,7 +8,8 @@ import { StepBackground } from '../../components/wizard/StepBackground';
 import { clientService } from '../../services/clientService';
 import { useAuth } from '../../hooks/useAuth';
 import { useClientProfile } from '../../hooks/useClients';
-import { Loader2, ArrowRight, Edit3, ShieldAlert } from 'lucide-react';
+import { ArrowRight, Edit3, ShieldAlert } from 'lucide-react';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { Alert } from '../../components/ui/Alert';
 import { Modal } from '../../components/ui/Modal';
 import { getObjectDiff } from '../../utils/objectDiff';
@@ -96,11 +97,7 @@ export const WizardPage = () => {
   }, [client, isClientLoading, isInitialized, user]);
 
   if (isClientLoading || !isInitialized) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    );
+    return <LoadingScreen fullScreen={false} message="Cargando solicitud..." />;
   }
 
   const handleFinalSubmit = async () => {
@@ -241,29 +238,29 @@ export const WizardPage = () => {
                 return (
                   <div 
                     key={key} 
-                    className="group relative flex flex-col bg-white border border-gray-100 rounded-lg p-2.5 shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+                    className="group relative flex flex-col bg-surface border border-border rounded-lg p-2.5 shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
                     style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}
                   >
-                    <span className="text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide flex items-center gap-1.5">
                       <div className="w-1.5 h-1.5 rounded-full bg-primary/60"></div>
                       {FIELD_TRANSLATIONS[key] || key}
                     </span>
                     
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-0.5">
-                      <div className="flex-1 bg-red-50/50 text-red-600 px-2.5 py-1.5 rounded-md border border-red-100/50 line-through decoration-red-300 text-xs font-medium relative overflow-hidden">
-                        <div className="absolute inset-y-0 left-0 w-1 bg-red-400"></div>
+                      <div className="flex-1 bg-error/10 text-error px-2.5 py-1.5 rounded-md border border-error/20 line-through decoration-error/40 text-xs font-medium relative overflow-hidden">
+                        <div className="absolute inset-y-0 left-0 w-1 bg-error"></div>
                         {formatValue(value.old)}
                       </div>
                       
-                      <div className="hidden sm:flex items-center justify-center text-gray-300 group-hover:text-primary/50 transition-colors">
+                      <div className="hidden sm:flex items-center justify-center text-muted group-hover:text-primary/50 transition-colors">
                         <ArrowRight className="w-3 h-3" />
                       </div>
-                      <div className="sm:hidden flex items-center justify-center text-gray-300 group-hover:text-primary/50 transition-colors py-0.5">
+                      <div className="sm:hidden flex items-center justify-center text-muted group-hover:text-primary/50 transition-colors py-0.5">
                         <ArrowRight className="w-3 h-3 rotate-90" />
                       </div>
                       
-                      <div className="flex-1 bg-green-50/50 text-green-700 px-2.5 py-1.5 rounded-md border border-green-100/50 text-xs font-semibold relative overflow-hidden shadow-inner shadow-green-100/20">
-                        <div className="absolute inset-y-0 left-0 w-1 bg-green-500"></div>
+                      <div className="flex-1 bg-success/10 text-success px-2.5 py-1.5 rounded-md border border-success/20 text-xs font-semibold relative overflow-hidden shadow-inner shadow-success/10">
+                        <div className="absolute inset-y-0 left-0 w-1 bg-success"></div>
                         {formatValue(value.new)}
                       </div>
                     </div>
@@ -272,8 +269,8 @@ export const WizardPage = () => {
               })}
             </div>
             
-            <div className="mt-4 flex items-start gap-2 bg-blue-50/50 p-3 rounded-lg border border-blue-100 text-blue-800 text-xs">
-              <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-blue-600" />
+            <div className="mt-4 flex items-start gap-2 bg-primary/10 p-3 rounded-lg border border-primary/20 text-primary text-xs">
+              <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
               <p className="leading-relaxed">Revisa cuidadosamente los cambios. Una vez guardados, estos datos serán parte formal de tu proceso de regularización.</p>
             </div>
           </div>

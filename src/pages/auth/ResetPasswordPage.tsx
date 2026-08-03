@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -67,8 +67,8 @@ export const ResetPasswordPage = () => {
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-gray-900">Restablecer contraseña</h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">Restablecer contraseña</h2>
+        <p className="mt-2 text-sm text-muted">
           Ingresa el código que enviamos a <span className="font-medium">{email}</span> y tu nueva contraseña
         </p>
       </div>
@@ -81,7 +81,7 @@ export const ResetPasswordPage = () => {
 
       <form className="space-y-6" onSubmit={handleSubmit(onSubmit)}>
         <div className="flex flex-col items-center gap-2">
-          <label className="block text-sm font-medium text-gray-700 w-full text-left">Código de verificación</label>
+          <label className="block text-sm font-medium text-foreground w-full text-left">Código de verificación</label>
           <OTPInput
             maxLength={6}
             value={code}
@@ -89,7 +89,7 @@ export const ResetPasswordPage = () => {
             render={({ slots }) => (
               <div className="flex gap-2">
                 {slots.map((slot, index) => (
-                  <div key={index} className={`w-12 h-14 text-2xl flex items-center justify-center border rounded-md ${slot.isActive ? 'border-primary ring-2 ring-primary/20' : 'border-gray-300'}`}>
+                  <div key={index} className={`w-12 h-14 text-2xl flex items-center justify-center border rounded-md ${slot.isActive ? 'border-primary ring-2 ring-primary/20' : 'border-border'}`}>
                     {slot.char !== null ? slot.char : ''}
                   </div>
                 ))}
@@ -125,7 +125,7 @@ export const ResetPasswordPage = () => {
         </Button>
       </form>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-muted">
         ¿Recordaste tu contraseña?{' '}
         <Link to="/auth/login" className="font-medium text-primary hover:text-primary/80">
           Inicia Sesión

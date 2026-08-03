@@ -1,4 +1,4 @@
-import { Trash2, LogOut, CheckCircle, AlertCircle } from 'lucide-react';
+﻿import { Trash2, LogOut, CheckCircle, AlertCircle } from 'lucide-react';
 import { Card, CardHeader, CardContent, CardFooter } from '../ui/Card';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
@@ -32,7 +32,7 @@ export const FamilyMemberCard = ({ member, isCurrentUser, canRemove, onRemove, o
       return (
         <Badge 
           variant={documentsUploaded ? 'success' : 'secondary'} 
-          className={`flex items-center gap-1 w-full justify-center py-1 ${!documentsUploaded ? 'text-gray-600' : ''}`}
+          className={`flex items-center gap-1 w-full justify-center py-1 ${!documentsUploaded ? 'text-muted' : ''}`}
         >
           {documentsUploaded ? <CheckCircle size={12} /> : <AlertCircle size={12} />}
           Documentos: {documentsUploaded ? 'Completos' : 'Incompleto'}
@@ -46,7 +46,7 @@ export const FamilyMemberCard = ({ member, isCurrentUser, canRemove, onRemove, o
       return (
         <Badge 
           variant="secondary" 
-          className="flex items-center gap-1 w-full justify-center py-1 text-gray-600"
+          className="flex items-center gap-1 w-full justify-center py-1 text-muted"
         >
           <AlertCircle size={12} />
           Documentos: Incompleto
@@ -82,15 +82,15 @@ export const FamilyMemberCard = ({ member, isCurrentUser, canRemove, onRemove, o
       <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
         <div className="flex items-center gap-3">
           <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold ${
-            isCurrentUser ? 'bg-primary/10 text-primary' : 'bg-gray-100 text-gray-500'
+            isCurrentUser ? 'bg-primary/10 text-primary' : 'bg-background text-muted'
           }`}>
             {member.fullName.charAt(0).toUpperCase()}
           </div>
           <div>
-            <p className="font-semibold text-gray-900 leading-none">
-              {member.fullName} {isCurrentUser && <span className="text-gray-400 font-normal text-xs">(Tú)</span>}
+            <p className="font-semibold text-foreground leading-none">
+              {member.fullName} {isCurrentUser && <span className="text-muted font-normal text-xs">(Tú)</span>}
             </p>
-            <p className="text-xs text-gray-500 mt-1">{member.documentNumber}</p>
+            <p className="text-xs text-muted mt-1">{member.documentNumber}</p>
           </div>
         </div>
         
@@ -105,9 +105,9 @@ export const FamilyMemberCard = ({ member, isCurrentUser, canRemove, onRemove, o
           {getDocumentProgressBadge(member.status)}
         </div>
         
-        <div className="pt-2 border-t border-gray-100">
-          <p className="text-xs text-gray-400 mb-1">Estado Legal</p>
-          <p className="text-sm font-medium text-gray-700">
+        <div className="pt-2 border-t border-border">
+          <p className="text-xs text-muted mb-1">Estado Legal</p>
+          <p className="text-sm font-medium text-foreground">
             {member.status.clientStatus || 'No iniciado'}
           </p>
         </div>
@@ -130,7 +130,7 @@ export const FamilyMemberCard = ({ member, isCurrentUser, canRemove, onRemove, o
           <Button 
             variant="ghost" 
             size="sm" 
-            className="w-full text-gray-500 hover:text-error hover:bg-error/10 gap-2"
+            className="w-full text-muted hover:text-error hover:bg-error/10 gap-2"
             onClick={() => onLeave(member.id)}
           >
             <LogOut size={14} />

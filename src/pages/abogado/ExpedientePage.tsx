@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { Badge } from '../../components/ui/Badge';
@@ -6,6 +6,7 @@ import { Button } from '../../components/ui/Button';
 import { Tabs } from '../../components/ui/Tabs';
 import { Alert } from '../../components/ui/Alert';
 import { Modal } from '../../components/ui/Modal';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { Edit3, ArrowRight, ShieldAlert } from 'lucide-react';
 import { DocumentCard } from '../../components/documents/DocumentCard';
 import { DocumentViewer } from '../../components/documents/DocumentViewer';
@@ -139,11 +140,11 @@ export const ExpedientePage = () => {
   };
 
   if (isLoading) {
-    return <div className="p-8 text-center text-gray-500">Cargando expediente...</div>;
+    return <LoadingScreen fullScreen={false} message="Cargando expediente..." />;
   }
 
   if (!client) {
-    return <div className="p-8 text-center text-red-500">No se encontró el cliente.</div>;
+    return <div className="p-8 text-center text-error">No se encontró el cliente.</div>;
   }
 
   return (
@@ -170,29 +171,29 @@ export const ExpedientePage = () => {
                 return (
                   <div 
                     key={key} 
-                    className="group relative flex flex-col bg-white border border-gray-100 rounded-lg p-2.5 shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
+                    className="group relative flex flex-col bg-surface border border-border rounded-lg p-2.5 shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-300 animate-in fade-in slide-in-from-bottom-2"
                     style={{ animationDelay: `${index * 50}ms`, animationFillMode: 'both' }}
                   >
-                    <span className="text-xs font-semibold text-gray-500 mb-1.5 uppercase tracking-wide flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-muted mb-1.5 uppercase tracking-wide flex items-center gap-1.5">
                       <div className="w-1.5 h-1.5 rounded-full bg-primary/60"></div>
                       {FIELD_TRANSLATIONS[key] || key}
                     </span>
                     
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 mt-0.5">
-                      <div className="flex-1 bg-red-50/50 text-red-600 px-2.5 py-1.5 rounded-md border border-red-100/50 line-through decoration-red-300 text-xs font-medium relative overflow-hidden">
-                        <div className="absolute inset-y-0 left-0 w-1 bg-red-400"></div>
+                      <div className="flex-1 bg-error/10 text-error px-2.5 py-1.5 rounded-md border border-error/20 line-through decoration-error/40 text-xs font-medium relative overflow-hidden">
+                        <div className="absolute inset-y-0 left-0 w-1 bg-error"></div>
                         {formatValue(value.old)}
                       </div>
                       
-                      <div className="hidden sm:flex items-center justify-center text-gray-300 group-hover:text-primary/50 transition-colors">
+                      <div className="hidden sm:flex items-center justify-center text-muted group-hover:text-primary/50 transition-colors">
                         <ArrowRight className="w-3 h-3" />
                       </div>
-                      <div className="sm:hidden flex items-center justify-center text-gray-300 group-hover:text-primary/50 transition-colors py-0.5">
+                      <div className="sm:hidden flex items-center justify-center text-muted group-hover:text-primary/50 transition-colors py-0.5">
                         <ArrowRight className="w-3 h-3 rotate-90" />
                       </div>
                       
-                      <div className="flex-1 bg-green-50/50 text-green-700 px-2.5 py-1.5 rounded-md border border-green-100/50 text-xs font-semibold relative overflow-hidden shadow-inner shadow-green-100/20">
-                        <div className="absolute inset-y-0 left-0 w-1 bg-green-500"></div>
+                      <div className="flex-1 bg-success/10 text-success px-2.5 py-1.5 rounded-md border border-success/20 text-xs font-semibold relative overflow-hidden shadow-inner shadow-success/10">
+                        <div className="absolute inset-y-0 left-0 w-1 bg-success"></div>
                         {formatValue(value.new)}
                       </div>
                     </div>
@@ -201,8 +202,8 @@ export const ExpedientePage = () => {
               })}
             </div>
             
-            <div className="mt-4 flex items-start gap-2 bg-blue-50/50 p-3 rounded-lg border border-blue-100 text-blue-800 text-xs">
-              <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-blue-600" />
+            <div className="mt-4 flex items-start gap-2 bg-primary/10 p-3 rounded-lg border border-primary/20 text-primary text-xs">
+              <ShieldAlert className="w-3.5 h-3.5 mt-0.5 shrink-0 text-primary" />
               <p className="leading-relaxed">Estos cambios modificarán directamente el expediente del cliente y podrían afectar a su estado.</p>
             </div>
           </div>
@@ -212,12 +213,12 @@ export const ExpedientePage = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <h1 className="text-3xl font-bold tracking-tight">
+            <h1 className="text-3xl font-semibold tracking-tight">
               {client.firstName} {client.lastName}
             </h1>
             <Badge variant="info">ID: {client.id.substring(0, 8).toUpperCase()}</Badge>
           </div>
-          <p className="text-gray-500">Expediente completo del cliente.</p>
+          <p className="text-muted">Expediente completo del cliente.</p>
         </div>
       </div>
 
@@ -260,59 +261,59 @@ export const ExpedientePage = () => {
                       <CardContent className="space-y-4 text-sm mt-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <span className="text-gray-500 block">Nombre</span>
+                            <span className="text-muted block">Nombre</span>
                             <span className="font-medium">{client.firstName || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Apellidos</span>
+                            <span className="text-muted block">Apellidos</span>
                             <span className="font-medium">{client.lastName || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Tipo de Documento</span>
+                            <span className="text-muted block">Tipo de Documento</span>
                             <span className="font-medium">{client.documentType || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Número de Documento</span>
+                            <span className="text-muted block">Número de Documento</span>
                             <span className="font-medium">{client.documentNumber || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Fecha de Nacimiento</span>
+                            <span className="text-muted block">Fecha de Nacimiento</span>
                             <span className="font-medium">{client.fechaNacimiento ? new Date(client.fechaNacimiento).toLocaleDateString() : '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Sexo</span>
+                            <span className="text-muted block">Sexo</span>
                             <span className="font-medium">{client.sexo || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Estado Civil</span>
+                            <span className="text-muted block">Estado Civil</span>
                             <span className="font-medium">{client.estadoCivil || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Nacionalidad</span>
+                            <span className="text-muted block">Nacionalidad</span>
                             <span className="font-medium">{client.nacionalidad || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">País de Nacimiento</span>
+                            <span className="text-muted block">País de Nacimiento</span>
                             <span className="font-medium">{client.countryOfBirth || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Email</span>
+                            <span className="text-muted block">Email</span>
                             <span className="font-medium">{client.email || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Teléfono</span>
+                            <span className="text-muted block">Teléfono</span>
                             <span className="font-medium">{client.phone || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Dirección</span>
+                            <span className="text-muted block">Dirección</span>
                             <span className="font-medium">{client.direccion || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Provincia</span>
+                            <span className="text-muted block">Provincia</span>
                             <span className="font-medium">{client.province || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Municipio</span>
+                            <span className="text-muted block">Municipio</span>
                             <span className="font-medium">{client.municipality || '-'}</span>
                           </div>
                         </div>
@@ -324,24 +325,24 @@ export const ExpedientePage = () => {
                       <CardContent className="space-y-4 text-sm mt-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <span className="text-gray-500 block">Fecha de Entrada a España</span>
+                            <span className="text-muted block">Fecha de Entrada a España</span>
                             <span className="font-medium">{client.entryDate ? new Date(client.entryDate).toLocaleDateString() : '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Vía de Entrada</span>
+                            <span className="text-muted block">Vía de Entrada</span>
                             <span className="font-medium">{client.entryWay || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">Tiempo de Estancia (Meses)</span>
+                            <span className="text-muted block">Tiempo de Estancia (Meses)</span>
                             <span className="font-medium">{client.stayDuration || '-'}</span>
                           </div>
                           <div>
-                            <span className="text-gray-500 block">¿Está empadronado?</span>
+                            <span className="text-muted block">¿Está empadronado?</span>
                             <span className="font-medium">{client.isRegisteredInTownHall || '-'}</span>
                           </div>
                           {client.isRegisteredInTownHall === 'Sí' && (
                             <div>
-                              <span className="text-gray-500 block">Fecha de Empadronamiento</span>
+                              <span className="text-muted block">Fecha de Empadronamiento</span>
                               <span className="font-medium">{client.townHallRegistrationDate ? new Date(client.townHallRegistrationDate).toLocaleDateString() : '-'}</span>
                             </div>
                           )}
@@ -354,17 +355,17 @@ export const ExpedientePage = () => {
                       <CardContent className="space-y-4 text-sm mt-4">
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <span className="text-gray-500 block">¿Tiene antecedentes penales?</span>
+                            <span className="text-muted block">¿Tiene antecedentes penales?</span>
                             <span className="font-medium">{client.hasCriminalRecord || '-'}</span>
                           </div>
                           {client.hasCriminalRecord === 'Sí' && (
                             <>
                               <div>
-                                <span className="text-gray-500 block">País de los Antecedentes</span>
+                                <span className="text-muted block">País de los Antecedentes</span>
                                 <span className="font-medium">{client.criminalRecordCountry || '-'}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500 block">Fecha de los Antecedentes</span>
+                                <span className="text-muted block">Fecha de los Antecedentes</span>
                                 <span className="font-medium">{client.criminalRecordDate ? new Date(client.criminalRecordDate).toLocaleDateString() : '-'}</span>
                               </div>
                             </>
@@ -416,9 +417,9 @@ export const ExpedientePage = () => {
               <div className="space-y-6">
                 <div className="grid gap-4 md:grid-cols-2">
                   {isLoadingDocs ? (
-                    <p className="text-gray-500">Cargando documentos...</p>
+                    <p className="text-muted">Cargando documentos...</p>
                   ) : documents.length === 0 ? (
-                    <p className="text-gray-500">No hay documentos subidos.</p>
+                    <p className="text-muted">No hay documentos subidos.</p>
                   ) : (
                     documents.map((doc) => (
                       <div key={doc.id} onClick={() => setSelectedDocumentId(doc.id)} className="cursor-pointer hover:ring-2 hover:ring-primary/50 transition-all rounded-lg">
@@ -455,7 +456,7 @@ export const ExpedientePage = () => {
               <div className="space-y-4">
                 <h2 className="text-xl font-semibold">Grupo Familiar</h2>
                 {family.length === 0 ? (
-                  <p className="text-gray-500">No hay familiares registrados.</p>
+                  <p className="text-muted">No hay familiares registrados.</p>
                 ) : (
                   <div className="grid gap-4 md:grid-cols-2">
                     {family.map((member: { id: string, fullName?: string, name?: string, role?: string, relation?: string, status?: unknown }) => {
@@ -468,7 +469,7 @@ export const ExpedientePage = () => {
                           <CardContent className="p-4 flex justify-between items-center">
                             <div>
                               <p className="font-medium">{memberName}</p>
-                              <p className="text-sm text-gray-500">{memberRelation}</p>
+                              <p className="text-sm text-muted">{memberRelation}</p>
                             </div>
                             <Badge variant={clientStatus === 'Aprobado' ? 'success' : 'warning'}>
                               {clientStatus || 'Sin estado'}

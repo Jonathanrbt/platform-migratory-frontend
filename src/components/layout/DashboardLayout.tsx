@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
-import { 
-  LayoutDashboard, 
-  FileText, 
-  Users, 
-  Files, 
-  LogOut, 
-  Menu, 
+import {
+  LayoutDashboard,
+  FileText,
+  Users,
+  Files,
+  LogOut,
+  Menu,
   X,
   Bell
 } from 'lucide-react';
@@ -18,6 +18,8 @@ import { ClientNotificationDropdown } from './ClientNotificationDropdown';
 import { useActiveExpediente } from '../../hooks/useActiveExpediente';
 import { ClientProgressBanner } from './ClientProgressBanner';
 import { WhatsAppButton } from '../common/WhatsAppButton';
+import { BrandLogo } from '../common/BrandLogo';
+import { ThemeToggle } from '../common/ThemeToggle';
 
 export const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -44,7 +46,6 @@ export const DashboardLayout = () => {
   const lawyerLinks = [
     { icon: LayoutDashboard, label: 'Dashboard', to: '/abogado/dashboard' },
     { icon: Users, label: 'Clientes', to: '/abogado/clientes' },
-    // Only show Expedientes if there's an active case
     ...(activeExpedienteId ? [{ icon: Files, label: 'Expediente Activo', to: `/abogado/expedientes/${activeExpedienteId}` }] : []),
     { icon: Bell, label: 'Comunicación', to: '/abogado/comunicacion' },
   ];
@@ -53,7 +54,6 @@ export const DashboardLayout = () => {
 
   return (
     <div className="h-screen bg-background flex overflow-hidden">
-      {/* Logout Confirmation Modal */}
       <Modal
         isOpen={showLogoutModal}
         onClose={() => setShowLogoutModal(false)}
@@ -65,29 +65,23 @@ export const DashboardLayout = () => {
         variant="danger"
       />
 
-      {/* Mobile Sidebar Overlay */}
       {isSidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+        <div
+          className="fixed inset-0 bg-foreground/40 z-40 lg:hidden"
           onClick={() => setIsSidebarOpen(false)}
         />
       )}
 
-      {/* Sidebar */}
       <aside className={cn(
-        "fixed lg:static inset-y-0 left-0 z-50 w-64 flex-shrink-0 bg-white border-r border-gray-200 transform transition-transform duration-200 ease-in-out lg:transform-none flex flex-col",
+        "fixed lg:static inset-y-0 left-0 z-50 w-64 flex-shrink-0 bg-surface border-r border-border transform transition-transform duration-200 ease-out lg:transform-none flex flex-col",
         isSidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
       )}>
-        <div className="h-16 flex items-center px-6 border-b border-gray-100">
-          <div className="flex items-center gap-2 font-bold text-xl text-primary">
-            <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-white text-sm">
-              PM
-            </div>
-            <span>Migratory</span>
-          </div>
-          <button 
-            className="ml-auto lg:hidden text-gray-500"
+        <div className="h-16 flex items-center px-4 border-b border-border">
+          <BrandLogo size="sm" className="min-w-0" />
+          <button
+            className="ml-auto lg:hidden text-muted hover:text-foreground"
             onClick={() => setIsSidebarOpen(false)}
+            aria-label="Cerrar menú"
           >
             <X size={20} />
           </button>
@@ -100,10 +94,10 @@ export const DashboardLayout = () => {
               to={link.to}
               onClick={() => setIsSidebarOpen(false)}
               className={({ isActive }) => cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors",
-                isActive 
-                  ? "bg-primary/10 text-primary" 
-                  : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors duration-150",
+                isActive
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted hover:bg-background hover:text-foreground"
               )}
             >
               <link.icon size={18} />
@@ -112,10 +106,10 @@ export const DashboardLayout = () => {
           ))}
         </nav>
 
-        <div className="p-4 border-t border-gray-100">
-          <button 
+        <div className="p-4 border-t border-border">
+          <button
             onClick={() => setShowLogoutModal(true)}
-            className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-medium text-error hover:bg-error/10 hover:text-error transition-all duration-200"
+            className="flex items-center gap-3 px-3 py-2.5 w-full rounded-lg text-sm font-medium text-error hover:bg-error/10 transition-colors duration-150"
           >
             <LogOut size={18} />
             Cerrar Sesión
@@ -123,23 +117,24 @@ export const DashboardLayout = () => {
         </div>
       </aside>
 
-      {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 lg:px-8">
-          <button 
-            className="lg:hidden text-gray-500 p-2 -ml-2"
+        <header className="h-16 bg-surface border-b border-border flex items-center justify-between px-4 lg:px-8">
+          <button
+            className="lg:hidden text-muted p-2 -ml-2 hover:text-foreground"
             onClick={() => setIsSidebarOpen(true)}
+            aria-label="Abrir menú"
           >
             <Menu size={24} />
           </button>
 
-          <div className="flex items-center gap-4 ml-auto">
+          <div className="flex items-center gap-2 sm:gap-3 ml-auto">
+            <ThemeToggle />
             {role === 'Abogado' || role === 'admin' ? (
               <NotificationDropdown />
             ) : (
               <ClientNotificationDropdown />
             )}
-            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-sm">
+            <div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold text-sm">
               {user?.firstName?.[0]}{user?.lastName?.[0]}
             </div>
           </div>

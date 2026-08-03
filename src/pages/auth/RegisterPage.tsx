@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form';
+﻿import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
@@ -75,8 +75,8 @@ export const RegisterPage = () => {
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-3xl font-bold tracking-tight text-gray-900">Crea tu cuenta</h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <h2 className="text-3xl font-semibold tracking-tight text-foreground">Crea tu cuenta</h2>
+        <p className="mt-2 text-sm text-muted">
           Empieza tu proceso de regularización hoy mismo
         </p>
       </div>
@@ -125,11 +125,11 @@ export const RegisterPage = () => {
         />
         
         <div className="flex flex-col gap-1">
-          <div className="flex items-start gap-2 text-sm text-gray-600">
+          <div className="flex items-start gap-2 text-sm text-muted">
             <input 
               type="checkbox" 
               {...register('consent')}
-              className="mt-1 rounded border-gray-300 text-primary focus:ring-primary" 
+              className="mt-1 rounded border-border text-primary focus:ring-primary" 
             />
             <span>
               Acepto los <a href="#" className="font-medium text-primary hover:underline">Términos y Condiciones</a> y la <a href="#" className="font-medium text-primary hover:underline">Política de Privacidad</a>.
@@ -150,7 +150,7 @@ export const RegisterPage = () => {
         </Button>
       </form>
 
-      <p className="text-center text-sm text-gray-600">
+      <p className="text-center text-sm text-muted">
         ¿Ya tienes una cuenta?{' '}
         <Link to="/auth/login" className="font-medium text-primary hover:text-primary/80">
           Inicia Sesión

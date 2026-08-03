@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Card, CardHeader, CardTitle, CardContent } from '../../components/ui/Card';
 import { ClientTable } from '../../components/dashboard/ClientTable';
 import { useClients, useClientStats } from '../../hooks/useClients';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { LoadingScreen } from '../../components/ui/LoadingScreen';
 import { Search, X } from 'lucide-react';
 
 export const ClientesPage = () => {
@@ -46,7 +47,7 @@ export const ClientesPage = () => {
     setSearchParams(params);
   }, [searchParams, setSearchParams]);
 
-  // 2. Efecto de Debounce para la búsqueda en tiempo real
+  // 2. Efecto de Debounce para la bÃºsqueda en tiempo real
   useEffect(() => {
     // Si el input local es igual al de la URL, no hacemos nada (evita bucles)
     if (searchInput === searchParam) return;
@@ -75,34 +76,33 @@ export const ClientesPage = () => {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Directorio de Clientes</h1>
-        <p className="text-gray-500">Gestión y listado de todos los expedientes.</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Directorio de Clientes</h1>
+        <p className="text-muted">GestiÃ³n y listado de todos los expedientes.</p>
       </div>
 
-      {/* Stats Cards Row */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card onClick={() => updateParams({ status: '' })} className={`cursor-pointer transition-colors hover:border-primary ${!statusParam ? 'border-primary shadow-sm' : ''}`}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Todos</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted">Todos</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.total}</div>
+            <div className="text-2xl font-semibold">{stats.total}</div>
           </CardContent>
         </Card>
-        <Card onClick={() => updateParams({ status: 'En proceso' })} className={`cursor-pointer transition-colors hover:border-blue-500 ${statusParam === 'En proceso' ? 'border-blue-500 shadow-sm' : ''}`}>
+        <Card onClick={() => updateParams({ status: 'En proceso' })} className={`cursor-pointer transition-colors hover:border-primary ${statusParam === 'En proceso' ? 'border-primary shadow-sm' : ''}`}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-blue-600">En Proceso</CardTitle>
+            <CardTitle className="text-sm font-medium text-primary">En Proceso</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.enProceso}</div>
+            <div className="text-2xl font-semibold">{stats.enProceso}</div>
           </CardContent>
         </Card>
-        <Card onClick={() => updateParams({ status: 'Requiere subsanación' })} className={`cursor-pointer transition-colors hover:border-error ${statusParam === 'Requiere subsanación' ? 'border-error shadow-sm' : ''}`}>
+        <Card onClick={() => updateParams({ status: 'Requiere subsanaciÃ³n' })} className={`cursor-pointer transition-colors hover:border-error ${statusParam === 'Requiere subsanaciÃ³n' ? 'border-error shadow-sm' : ''}`}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-error">Req. Subsanación</CardTitle>
+            <CardTitle className="text-sm font-medium text-error">Req. SubsanaciÃ³n</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.requiereSubsanacion}</div>
+            <div className="text-2xl font-semibold">{stats.requiereSubsanacion}</div>
           </CardContent>
         </Card>
         <Card onClick={() => updateParams({ status: 'Aprobado' })} className={`cursor-pointer transition-colors hover:border-success ${statusParam === 'Aprobado' ? 'border-success shadow-sm' : ''}`}>
@@ -110,47 +110,43 @@ export const ClientesPage = () => {
             <CardTitle className="text-sm font-medium text-success">Aprobados</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.aprobados}</div>
+            <div className="text-2xl font-semibold">{stats.aprobados}</div>
           </CardContent>
         </Card>
       </div>
 
-      {/* Main Table Card with Filters */}
-      <Card className="col-span-4 shadow-sm border-gray-200">
-        <CardHeader className="border-b border-gray-100 bg-gray-50/50 pb-4">
+      <Card className="col-span-4">
+        <CardHeader className="border-b border-border bg-background/60 pb-4">
           <div className="flex flex-col xl:flex-row gap-4 xl:items-center justify-between">
             <CardTitle className="text-lg whitespace-nowrap">Expedientes {data?.total !== undefined ? `(${data.total})` : ''}</CardTitle>
-            
+
             <div className="flex flex-col md:flex-row gap-3 w-full">
-              {/* Search Form */}
               <form onSubmit={handleSearch} className="relative w-full md:flex-1">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-500" />
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted" />
                 <Input
                   type="text"
                   placeholder="Buscar por nombre, documento o email..."
-                  className="pl-9 bg-white w-full"
+                  className="pl-9 bg-surface w-full"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                 />
               </form>
 
-              {/* Status Filter */}
-              <select 
-                className="flex h-10 w-full md:w-48 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent shrink-0"
+              <select
+                className="flex h-10 w-full md:w-48 rounded-md border border-border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring shrink-0"
                 value={statusParam}
                 onChange={(e) => updateParams({ status: e.target.value })}
               >
                 <option value="">Todos los estados</option>
                 <option value="Registro incompleto">Registro incompleto</option>
-                <option value="Requiere subsanación">Requiere subsanación</option>
+                <option value="Requiere subsanaciÃ³n">Requiere subsanaciÃ³n</option>
                 <option value="En proceso">En proceso</option>
                 <option value="Aprobado">Aprobado</option>
                 <option value="Rechazado">Rechazado</option>
               </select>
 
-              {/* Type Filter */}
-              <select 
-                className="flex h-10 w-full md:w-48 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent shrink-0"
+              <select
+                className="flex h-10 w-full md:w-48 rounded-md border border-border bg-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring shrink-0"
                 value={typeParam}
                 onChange={(e) => updateParams({ type: e.target.value })}
               >
@@ -160,9 +156,8 @@ export const ClientesPage = () => {
                 <option value="miembro">Miembro</option>
               </select>
 
-              {/* Clear Filters Button */}
               {(searchParam || statusParam || typeParam) && (
-                <Button variant="ghost" onClick={clearFilters} className="px-3 text-gray-500 hover:text-gray-900 shrink-0">
+                <Button variant="ghost" onClick={clearFilters} className="px-3 shrink-0">
                   <X className="h-4 w-4 mr-2" />
                   Limpiar
                 </Button>
@@ -172,9 +167,7 @@ export const ClientesPage = () => {
         </CardHeader>
         <CardContent className="p-0">
           {isLoading ? (
-            <div className="h-64 flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
-            </div>
+            <LoadingScreen fullScreen={false} message="Cargando clientes..." className="min-h-[16rem] py-10" />
           ) : (
             <>
               <ClientTable 
@@ -184,9 +177,9 @@ export const ClientesPage = () => {
               
               {/* Pagination Controls */}
               {data && Math.ceil(data.total / 20) > 1 && (
-                <div className="flex items-center justify-between px-6 py-4 border-t border-gray-100 bg-gray-50">
-                  <span className="text-sm text-gray-700">
-                    Mostrando página <span className="font-semibold">{page}</span> de <span className="font-semibold">{Math.ceil(data.total / 20)}</span>
+                <div className="flex items-center justify-between px-6 py-4 border-t border-border bg-background/60">
+                  <span className="text-sm text-muted">
+                    Mostrando pÃ¡gina <span className="font-semibold text-foreground">{page}</span> de <span className="font-semibold text-foreground">{Math.ceil(data.total / 20)}</span>
                   </span>
                   <div className="space-x-2">
                     <Button 

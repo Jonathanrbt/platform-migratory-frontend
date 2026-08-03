@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Alert } from '../../components/ui/Alert';
 import { DocumentCard } from '../../components/documents/DocumentCard';
 import { useDocumentStatus } from '../../hooks/useDocuments';
@@ -15,12 +15,12 @@ export const DocumentsPage = () => {
     return (
       <div className="space-y-8 animate-pulse">
         <div>
-          <div className="h-8 bg-gray-200 rounded w-1/4 mb-4"></div>
-          <div className="h-4 bg-gray-200 rounded w-2/4"></div>
+          <div className="h-8 bg-border/60 rounded w-1/4 mb-4"></div>
+          <div className="h-4 bg-border/60 rounded w-2/4"></div>
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5].map((i) => (
-             <div key={i} className="h-48 bg-gray-100 rounded-xl border border-gray-200"></div>
+             <div key={i} className="h-48 bg-background rounded-xl border border-border"></div>
           ))}
         </div>
       </div>
@@ -32,8 +32,8 @@ export const DocumentsPage = () => {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Mis Documentos</h1>
-        <p className="text-gray-500 mt-2">Sube y gestiona los documentos necesarios para tu trámite. Cada archivo es evaluado automáticamente por nuestro sistema.</p>
+        <h1 className="text-3xl font-semibold tracking-tight">Mis Documentos</h1>
+        <p className="text-muted mt-2">Sube y gestiona los documentos necesarios para tu trámite. Cada archivo es evaluado automáticamente por nuestro sistema.</p>
       </div>
 
       {globalDeleteError && (
@@ -43,7 +43,7 @@ export const DocumentsPage = () => {
       )}
 
       {isError && (
-        <div className="bg-red-50 text-red-600 p-4 rounded-md mb-6">
+        <div className="bg-error/10 text-error p-4 rounded-md mb-6 border border-error/20">
           No se pudieron cargar los estados de los documentos. Por favor, recarga la página.
         </div>
       )}

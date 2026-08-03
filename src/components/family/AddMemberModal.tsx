@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Search, Loader2 } from 'lucide-react';
 import { Modal } from '../ui/Modal';
 import { Input } from '../ui/Input';
@@ -102,10 +102,10 @@ export const AddMemberModal = ({ isOpen, onClose, onMemberAdded }: AddMemberModa
           <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 animate-in fade-in slide-in-from-top-2">
             <div className="flex justify-between items-start">
               <div>
-                <p className="font-semibold text-gray-900">{foundUser.fullName}</p>
-                <p className="text-sm text-gray-600">{foundUser.email}</p>
+                <p className="font-semibold text-foreground">{foundUser.fullName}</p>
+                <p className="text-sm text-muted">{foundUser.email}</p>
               </div>
-              <Badge variant="outline" className="text-[10px] uppercase bg-white">
+              <Badge variant="outline" className="text-[10px] uppercase bg-surface">
                 {foundUser.document.type}: {foundUser.document.number}
               </Badge>
             </div>

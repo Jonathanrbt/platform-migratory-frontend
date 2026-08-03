@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { lawyerService } from '../../services/lawyerService';
@@ -61,7 +61,7 @@ export function ReviewPanel({ clientId, initialStatus, onStatusChange }: ReviewP
             setIsNoteSent(false);
             setError(null);
           }}
-          className="w-full h-10 rounded-md border border-gray-300 px-3 text-sm focus:ring-2 focus:ring-primary outline-none"
+          className="w-full h-10 rounded-md border border-border px-3 text-sm focus:ring-2 focus:ring-primary outline-none"
         >
           {!['En proceso', 'Requiere subsanación', 'Aprobado', 'Rechazado'].includes(status) && (
             <option value={status} disabled hidden>{status}</option>
@@ -74,20 +74,20 @@ export function ReviewPanel({ clientId, initialStatus, onStatusChange }: ReviewP
         
         {status === 'Requiere subsanación' && !isNoteSent && (
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">Justificación (Obligatoria)</label>
+            <label className="text-sm font-medium text-foreground">Justificación (Obligatoria)</label>
             <textarea 
               required
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Explica qué documentos faltan o están incorrectos..."
-              className="w-full h-24 border border-gray-300 rounded-md p-3 text-sm focus:ring-2 focus:ring-primary outline-none"
+              className="w-full h-24 border border-border rounded-md p-3 text-sm focus:ring-2 focus:ring-primary outline-none"
             />
           </div>
         )}
 
-        {error && <p className="text-sm text-red-500">{error}</p>}
+        {error && <p className="text-sm text-error">{error}</p>}
 
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-muted">
           Cambiar el estado enviará una notificación automática al cliente vía Email y WhatsApp.
         </p>
 

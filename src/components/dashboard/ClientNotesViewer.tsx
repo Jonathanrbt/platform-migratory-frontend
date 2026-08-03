@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
@@ -32,12 +32,12 @@ export const ClientNotesViewer = () => {
 
   const renderNoteList = (noteList: Note[], isResolvedTab: boolean) => {
     if (isLoading) {
-      return <div className="text-sm text-gray-500 p-4">Cargando observaciones...</div>;
+      return <div className="text-sm text-muted p-4">Cargando observaciones...</div>;
     }
 
     if (noteList.length === 0) {
       return (
-        <div className="text-sm text-gray-500 italic p-4 text-center">
+        <div className="text-sm text-muted italic p-4 text-center">
           No hay observaciones {isResolvedTab ? 'resueltas' : 'pendientes'}.
         </div>
       );
@@ -46,13 +46,13 @@ export const ClientNotesViewer = () => {
     return (
       <div className="space-y-4 max-h-96 overflow-y-auto p-1 pr-2">
         {noteList.map((note) => (
-          <div key={note.id} className="border border-gray-200 rounded-lg p-4 bg-white shadow-sm flex flex-col gap-3">
+          <div key={note.id} className="border border-border rounded-lg p-4 bg-surface shadow-sm flex flex-col gap-3">
             <div className="flex justify-between items-start gap-4">
               <div className="flex flex-col">
-                <span className="font-semibold text-sm text-gray-900">
+                <span className="font-semibold text-sm text-foreground">
                   {note.category}
                 </span>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-muted">
                   {new Date(note.date).toLocaleString()}
                 </span>
               </div>
@@ -61,15 +61,15 @@ export const ClientNotesViewer = () => {
               </Badge>
             </div>
 
-            <p className="text-sm text-gray-700 whitespace-pre-wrap">{note.note}</p>
+            <p className="text-sm text-foreground whitespace-pre-wrap">{note.note}</p>
 
             {note.lawyerName && (
-              <div className="text-xs text-gray-500 text-right mt-1">
+              <div className="text-xs text-muted text-right mt-1">
                 Por: {note.lawyerName}
               </div>
             )}
 
-            <div className="flex justify-end pt-2 border-t border-gray-100 mt-1">
+            <div className="flex justify-end pt-2 border-t border-border mt-1">
               {isResolvedTab ? (
                 <Button
                   variant="outline"
