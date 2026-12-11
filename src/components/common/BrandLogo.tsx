@@ -1,4 +1,5 @@
 ﻿import { cn } from '../../utils/cn';
+import { BrandMark } from './BrandMark';
 
 interface BrandLogoProps {
   variant?: 'default' | 'onDark' | 'markOnly';
@@ -8,17 +9,18 @@ interface BrandLogoProps {
 }
 
 const markSizes = {
-  sm: 'h-8 w-8 text-[11px]',
-  md: 'h-9 w-9 text-xs',
-  lg: 'h-11 w-11 text-sm',
+  sm: 'h-8 w-8',
+  md: 'h-9 w-9',
+  lg: 'h-11 w-11',
 };
 
 const wordSizes = {
-  sm: 'text-base',
-  md: 'text-lg',
+  sm: 'text-[17px]',
+  md: 'text-[19px]',
   lg: 'text-2xl',
 };
 
+/** Horizontal lockup: symbol + "Platform" (grotesque) + "Migratory" (serif italic). */
 export const BrandLogo = ({
   variant = 'default',
   size = 'md',
@@ -26,35 +28,16 @@ export const BrandLogo = ({
   showWordmark = true,
 }: BrandLogoProps) => {
   const onDark = variant === 'onDark';
+  const tone = onDark ? 'text-brand-paper' : 'text-brand-ink dark:text-brand-paper';
+  const withWordmark = showWordmark && variant !== 'markOnly';
 
   return (
-    <div className={cn('flex items-center gap-2.5 min-w-0', className)}>
-      <div
-        className={cn(
-          'shrink-0 rounded-[10px] flex items-center justify-center font-display font-semibold tracking-tight',
-          markSizes[size],
-          onDark ? 'bg-white/15 text-white' : 'bg-brand text-white'
-        )}
-        aria-hidden="true"
-      >
-        PM
-      </div>
-      {showWordmark && variant !== 'markOnly' && (
-        <span
-          className={cn(
-            'font-display font-semibold tracking-tight leading-tight',
-            size === 'sm' ? 'text-[13px]' : wordSizes[size],
-            onDark ? 'text-white' : 'text-primary'
-          )}
-        >
-          {size === 'sm' ? (
-            <>
-              <span className="block">Platform</span>
-              <span className="block -mt-0.5">Migratory</span>
-            </>
-          ) : (
-            'Platform Migratory'
-          )}
+    <div className={cn('flex min-w-0 items-center gap-2.5', tone, className)}>
+      <BrandMark className={markSizes[size]} title={withWordmark ? undefined : 'Platform Migratory'} />
+      {withWordmark && (
+        <span className={cn('whitespace-nowrap leading-none', wordSizes[size])}>
+          <span className="font-brand font-bold tracking-[-0.04em]">Platform</span>{' '}
+          <span className="font-brand-serif text-[1.1em] italic tracking-[-0.01em]">Migratory</span>
         </span>
       )}
     </div>

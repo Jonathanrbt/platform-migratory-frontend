@@ -1,38 +1,51 @@
 import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { BrandLogo } from '../../components/common/BrandLogo';
+import { BrandMark } from '../../components/common/BrandMark';
 import { ThemeToggle } from '../../components/common/ThemeToggle';
-import {
-  DemoInsightsPanel,
-} from '../../components/landing/DemoDocumentPanel';
+import { DemoInsightsPanel } from '../../components/landing/DemoDocumentPanel';
 import { HeroExpedienteScene } from '../../components/landing/HeroExpedienteScene';
 import { CaminoJourney } from '../../components/landing/CaminoJourney';
+import './landing.css';
 
-const CONTRACT = `
-THESIS: Saturated story landing with product miniatures; refuses flat PowerPoint bands and vanity metrics.
-OWN-WORLD: Landing-expanded warm legaltech — ink + teal + amber + cream mesh; Source Serif 4 + Source Sans 3.
-STORY: Client path + real AI document validation UI + lawyer time saved; CTA Hacer trámite.
-FIRST VIEWPORT: Asymmetric hero — brand/type left, animated expediente + lawyer seal right.
-FORM: Gambito-level craft density without competitor metrics template.
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, and DESIGN.md
-`.trim();
+const CONTAINER = 'mx-auto w-full max-w-[1240px]';
 
-const LAYERS = [
+const CLIENT_POINTS = [
   {
-    title: 'Tu solicitud, guiada',
-    body: 'Datos personales, situación en España y antecedentes — en pasos claros, sin adivinar qué falta.',
-    accent: 'teal' as const,
+    title: 'Sabes por dónde vas',
+    body: 'Solicitud guiada: datos, situación en España y antecedentes, sin adivinar el siguiente paso.',
+    tone: 'sage',
   },
   {
-    title: 'Documentos con validación IA',
-    body: 'Subes el PDF y el sistema evalúa legibilidad, formato y validez. El equipo legal ve la confianza y decide.',
-    accent: 'amber' as const,
+    title: 'Tu familia en el mismo expediente',
+    body: 'Si aplica, añades a quienes forman parte del trámite sin abrir otra carpeta paralela.',
+    tone: 'butter',
   },
   {
-    title: 'Acompañamiento con rastro',
-    body: 'Estados, notas y comunicación junto al expediente: el cliente entiende; el abogado no persigue piezas sueltas.',
-    accent: 'sky' as const,
+    title: 'El estado deja de ser un rumor',
+    body: 'Revisión, observaciones o trámite en curso — visibles en tu panel, en español claro.',
+    tone: 'sky',
+  },
+] as const;
+
+const LAWYER_NOTES = [
+  {
+    title: 'Menos ida y vuelta',
+    body: 'La información llega ordenada: un expediente, no una bandeja caótica.',
+    rotate: '-2.5deg',
+    offset: '0px',
+  },
+  {
+    title: 'Revisión con contexto',
+    body: 'Visor PDF, confianza IA y estado del caso en el mismo lugar de trabajo.',
+    rotate: '1.5deg',
+    offset: '2.5rem',
+  },
+  {
+    title: 'Comunicación con rastro',
+    body: 'Plantillas y mensajes junto al expediente, visibles para el seguimiento del cliente.',
+    rotate: '-1deg',
+    offset: '0.75rem',
   },
 ] as const;
 
@@ -43,42 +56,37 @@ function useLandingMotion<T extends HTMLElement>() {
     const root = rootRef.current;
     if (!root) return;
 
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduceMotion) return;
-
     const nav = root.querySelector<HTMLElement>('[data-landing-nav]');
-    const onScroll = () => {
-      if (!nav) return;
-      nav.classList.toggle('landing-nav-solid', window.scrollY > 40);
-    };
+    const onScroll = () => nav?.classList.toggle('is-solid', window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    const elements = [...root.querySelectorAll<HTMLElement>('[data-reveal]')];
-    const viewportBottom = window.innerHeight * 0.9;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) {
+      return () => window.removeEventListener('scroll', onScroll);
+    }
 
+    const elements = [...root.querySelectorAll<HTMLElement>('[data-reveal]')];
+    const viewportBottom = window.innerHeight * 0.92;
     elements.forEach((el) => {
       const rect = el.getBoundingClientRect();
-      if (rect.top < viewportBottom && rect.bottom > 0) {
-        el.classList.add('landing-revealed');
-      }
+      if (rect.top < viewportBottom && rect.bottom > 0) el.classList.add('lp-in');
     });
-    root.classList.add('landing-animate');
+    root.classList.add('lp-animate');
 
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('landing-revealed');
+            entry.target.classList.add('lp-in');
             observer.unobserve(entry.target);
           }
         });
       },
-      { rootMargin: '0px 0px -10% 0px', threshold: 0.12 }
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
     );
-
     elements.forEach((el) => {
-      if (!el.classList.contains('landing-revealed')) observer.observe(el);
+      if (!el.classList.contains('lp-in')) observer.observe(el);
     });
 
     return () => {
@@ -90,246 +98,332 @@ function useLandingMotion<T extends HTMLElement>() {
   return rootRef;
 }
 
-const CtaLink = ({ className, light = false }: { className?: string; light?: boolean }) => (
+const ArrowIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 20 20" fill="none" className={className} aria-hidden="true">
+    <path d="M4 10h11m-4.5-5L15 10l-4.5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+);
+
+const CtaLink = ({ size = 'lg', className }: { size?: 'sm' | 'lg'; className?: string }) => (
   <Link
     to="/auth/login"
     className={[
-      'landing-cta inline-flex h-12 items-center justify-center gap-2 rounded-md px-7 text-base font-medium shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
-      light
-        ? 'bg-[var(--landing-cta-light-bg)] text-[var(--landing-cta-light-fg)] hover:brightness-105 focus-visible:ring-white/70 focus-visible:ring-offset-[var(--landing-ink)]'
-        : 'bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring focus-visible:ring-offset-background',
+      'lp-btn',
+      size === 'lg' ? 'h-14 pl-7 pr-2 text-[1.05rem]' : 'h-10 pl-4 pr-1.5 text-sm',
       className ?? '',
     ].join(' ')}
   >
     Hacer trámite
-    <ArrowRight size={18} aria-hidden="true" />
+    <span className={['lp-btn-arrow', size === 'lg' ? 'h-10 w-10' : 'h-7 w-7'].join(' ')}>
+      <ArrowIcon className={size === 'lg' ? 'h-[18px] w-[18px]' : 'h-3.5 w-3.5'} />
+    </span>
   </Link>
+);
+
+const Scribble = () => (
+  <svg viewBox="0 0 300 20" preserveAspectRatio="none" fill="none" aria-hidden="true">
+    <path
+      d="M3 13 C 55 5, 120 4, 180 8 S 270 14, 297 6"
+      stroke="currentColor"
+      strokeWidth="3.5"
+      strokeLinecap="round"
+    />
+  </svg>
 );
 
 export const LandingPage = () => {
   const pageRef = useLandingMotion<HTMLElement>();
-  const contractHostRef = useRef<HTMLElement | null>(null);
-
-  useLayoutEffect(() => {
-    const host = contractHostRef.current;
-    if (!host || host.dataset.contract === '1') return;
-    host.dataset.contract = '1';
-    host.insertBefore(document.createComment(`\n${CONTRACT}\n`), host.firstChild);
-  }, []);
-
-  const setPageRef = (node: HTMLElement | null) => {
-    pageRef.current = node;
-    contractHostRef.current = node;
-  };
 
   return (
-    <main ref={setPageRef} className="landing-page bg-[var(--landing-cream)] text-foreground">
-      <div className="landing-noise" aria-hidden="true" />
+    <main ref={pageRef} className="lp font-sans">
+      <div className="lp-grain" aria-hidden="true" />
 
-      <header
-        data-landing-nav
-        className="landing-nav fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300"
-      >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-          <BrandLogo variant="onDark" size="md" className="landing-nav-logo-dark" />
-          <BrandLogo size="md" className="landing-nav-logo-light" />
+      <header data-landing-nav className="lp-nav fixed inset-x-0 top-0 z-50">
+        <div className={`${CONTAINER} flex h-16 items-center justify-between gap-4 px-5 sm:px-8`}>
+          <BrandLogo size="md" />
           <div className="flex items-center gap-2">
-            <ThemeToggle variant="onDark" className="landing-nav-toggle-dark" />
-            <ThemeToggle className="landing-nav-toggle-light" />
-            <Link
-              to="/auth/login"
-              className="landing-nav-cta hidden h-9 items-center rounded-md bg-white/15 px-3.5 text-sm font-medium text-white transition-colors hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:inline-flex"
-            >
-              Hacer trámite
-            </Link>
+            <ThemeToggle />
+            <CtaLink size="sm" className="hidden sm:inline-flex" />
           </div>
         </div>
       </header>
 
-      {/* Hero — asymmetric like a product story, not a slide */}
-      <section className="landing-hero relative overflow-hidden px-5 pb-16 pt-28 sm:px-8 lg:pb-24 lg:pt-32">
-        <div className="landing-hero-mesh absolute inset-0" aria-hidden="true" />
-        <div className="landing-hero-blob landing-hero-blob-a" aria-hidden="true" />
-        <div className="landing-hero-blob landing-hero-blob-b" aria-hidden="true" />
-        <div className="landing-hero-blob landing-hero-blob-c" aria-hidden="true" />
-
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-10 lg:min-h-[calc(100svh-7rem)]">
-          <div className="max-w-xl">
-            <h1 className="landing-hero-line font-display text-[clamp(2.6rem,7vw,4.75rem)] font-semibold leading-[1.02] tracking-tight text-white text-balance">
-              Platform Migratory
-            </h1>
-            <p className="landing-hero-line landing-hero-line-delay-1 mt-5 font-display text-xl font-semibold tracking-tight text-[var(--landing-cream)]/95 text-balance sm:text-2xl lg:text-3xl">
-              Regularización Extraordinaria 2026 — con orden de verdad.
-            </p>
-            <p className="landing-hero-line landing-hero-line-delay-2 mt-5 text-base leading-relaxed text-white/78 sm:text-lg">
-              Preparas tu trámite en un solo expediente: solicitud, familia, documentos validados
-              por IA y seguimiento con el equipo legal. Sin carpetas perdidas ni chats eternos.
-            </p>
-            <div className="landing-hero-line landing-hero-line-delay-3 mt-9 flex flex-wrap items-center gap-4">
-              <CtaLink light />
-              <span className="text-sm text-white/80">100% digital · acompañamiento legal</span>
-            </div>
-          </div>
-
-          <div
-            data-reveal
-            className="landing-reveal landing-hero-stage relative mx-auto w-full max-w-md lg:max-w-none lg:justify-self-end"
+      {/* Hero */}
+      <section className="relative px-5 pb-24 pt-28 sm:px-8 sm:pt-36 lg:pb-32">
+        <div className={CONTAINER}>
+          <h1
+            className="lp-display lp-rise text-[clamp(3.6rem,13vw,10.5rem)] font-bold leading-[0.86] tracking-[-0.055em]"
+            style={{ ['--d' as string]: '0ms' }}
           >
-            <div className="landing-stage-glow" aria-hidden="true" />
-            <HeroExpedienteScene />
+            Platform{' '}
+            <BrandMark className="lp-inline-mark h-[0.62em] w-[0.62em]" />
+            <br />
+            Migratory
+          </h1>
+
+          <div className="mt-12 grid gap-16 lg:mt-10 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-6 lg:pt-6">
+              <p
+                className="lp-display lp-rise max-w-xl text-[clamp(1.6rem,2.8vw,2.35rem)] font-semibold leading-[1.12] tracking-[-0.035em]"
+                style={{ ['--d' as string]: '120ms' }}
+              >
+                Regularización Extraordinaria 2026 — con{' '}
+                <span className="lp-scribble lp-serif font-normal tracking-[-0.01em]">
+                  orden de verdad.
+                  <Scribble />
+                </span>
+              </p>
+              <p
+                className="lp-soft lp-rise lp-pretty mt-7 max-w-[34rem] text-lg leading-relaxed"
+                style={{ ['--d' as string]: '220ms' }}
+              >
+                Preparas tu trámite en un solo expediente: solicitud, familia, documentos validados
+                por IA y seguimiento con el equipo legal. Sin carpetas perdidas ni chats eternos.
+              </p>
+              <div
+                className="lp-rise mt-10 flex flex-wrap items-center gap-x-6 gap-y-4"
+                style={{ ['--d' as string]: '320ms' }}
+              >
+                <CtaLink />
+                <span className="lp-mono lp-soft text-[13px]">100% digital · acompañamiento legal</span>
+              </div>
+            </div>
+
+            <div
+              className="lp-rise mx-auto w-full max-w-[26rem] lg:col-span-5 lg:col-start-8 lg:-mt-64 lg:max-w-none xl:-mt-72"
+              style={{ ['--d' as string]: '260ms' }}
+            >
+              <HeroExpedienteScene />
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Layers — Gambito-like density without metrics */}
-      <section className="relative px-5 py-20 sm:px-8 sm:py-28">
-        <div className="mx-auto max-w-6xl">
-          <div className="max-w-2xl" data-reveal>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--landing-ink)] text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-tight">
-              Tres capas. Un solo expediente que avanza.
+      {/* Three layers — folder bento */}
+      <section className="relative px-5 pb-24 sm:px-8 sm:pb-32">
+        <div className={CONTAINER}>
+          <div className="grid gap-6 border-t border-[var(--lp-line)] pt-16 lg:grid-cols-12 lg:items-end sm:pt-24">
+            <h2
+              className="lp-display text-[clamp(2.4rem,5.5vw,4.25rem)] leading-[0.95] lg:col-span-7"
+              data-reveal
+            >
+              Tres capas. Un solo expediente{' '}
+              <span className="lp-serif font-normal tracking-[-0.01em]">que avanza.</span>
             </h2>
-            <p className="mt-4 text-lg leading-relaxed text-[var(--landing-ink-soft)]">
+            <p
+              className="lp-soft lp-pretty max-w-md text-lg leading-relaxed lg:col-span-5 lg:justify-self-end"
+              data-reveal
+              style={{ ['--d' as string]: '80ms' }}
+            >
               No es una presentación: es el mismo flujo que usas dentro de la plataforma —
               contado para que sepas qué vas a encontrar.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-5 md:grid-cols-3">
-            {LAYERS.map((layer, i) => (
-              <article
-                key={layer.title}
-                data-reveal
-                className={cnLayer(layer.accent)}
-                style={{ ['--reveal-delay' as string]: `${i * 80}ms` }}
-              >
-                <h3 className="font-display text-xl font-semibold tracking-tight text-[var(--landing-ink)] sm:text-2xl">
-                  {layer.title}
+          <div className="mt-20 grid gap-x-5 gap-y-12 lg:grid-cols-12">
+            {/* 01 — guided application */}
+            <div data-reveal className="lg:col-span-7">
+              <article className="lp-card flex h-full flex-col p-7 sm:p-9" data-tone="sage">
+                <span className="lp-card-num lp-mono text-[11px] font-medium">01</span>
+                <h3 className="lp-display text-[1.9rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[2.2rem]">
+                  Tu solicitud, guiada
                 </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--landing-ink-soft)] sm:text-base">
-                  {layer.body}
+                <p className="lp-pretty mt-3 max-w-md text-base leading-relaxed opacity-80">
+                  Datos personales, situación en España y antecedentes — en pasos claros, sin adivinar qué falta.
                 </p>
+                <div className="mt-auto pt-10" aria-hidden="true">
+                  <div className="lp-paper lp-tilt-l ml-auto max-w-sm p-4 text-[var(--lp-ink)]">
+                    {['Datos personales', 'Situación en España', 'Antecedentes'].map((step, i) => (
+                      <div key={step} className="lp-row flex items-center gap-3 py-2.5">
+                        <span
+                          className={[
+                            'lp-mono grid h-6 w-6 shrink-0 place-items-center rounded-full text-[11px] font-medium',
+                            i < 2
+                              ? 'bg-[var(--lp-sage-ink)] text-[var(--lp-sage)]'
+                              : 'border-[1.5px] border-dashed border-[var(--lp-sage-ink)] text-[var(--lp-sage-ink)]',
+                          ].join(' ')}
+                        >
+                          {i < 2 ? '✓' : i + 1}
+                        </span>
+                        <span className={['text-sm', i < 2 ? 'lp-soft line-through decoration-1' : 'font-semibold'].join(' ')}>
+                          {step}
+                        </span>
+                        {i === 2 && <span className="lp-mono lp-soft ml-auto text-[11px]">Paso 3/3</span>}
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </article>
-            ))}
+            </div>
+
+            {/* 02 — AI document validation */}
+            <div data-reveal className="lg:col-span-5" style={{ ['--d' as string]: '90ms' }}>
+              <article className="lp-card flex h-full flex-col p-7 sm:p-9" data-tone="butter">
+                <span className="lp-card-num lp-mono text-[11px] font-medium">02</span>
+                <h3 className="lp-display text-[1.9rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[2.2rem]">
+                  Documentos con validación IA
+                </h3>
+                <p className="lp-pretty mt-3 text-base leading-relaxed opacity-80">
+                  Subes el PDF y el sistema evalúa legibilidad, formato y validez. El equipo legal ve la confianza y decide.
+                </p>
+                <div className="mt-auto pt-10" aria-hidden="true">
+                  <div className="lp-paper lp-tilt-r p-4 text-[var(--lp-ink)]">
+                    <div className="flex items-center gap-3">
+                      <span className="lp-mono grid h-9 w-8 shrink-0 place-items-center rounded-[3px] bg-[var(--lp-stamp)] text-[9px] font-medium text-[#fff8ef]">
+                        PDF
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline justify-between">
+                          <span className="text-sm font-semibold">Nivel de confianza</span>
+                          <span className="lp-display lp-ok text-lg font-bold tabular-nums">87%</span>
+                        </div>
+                        <div className="lp-meter lp-ok mt-1.5">
+                          <span style={{ width: '87%' }} />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="lp-mono lp-soft mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
+                      <span>✓ Legibilidad</span>
+                      <span>✓ Formato</span>
+                      <span>✓ Validez</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            {/* 03 — follow-up with a trail */}
+            <div data-reveal className="lg:col-span-12" style={{ ['--d' as string]: '140ms' }}>
+              <article className="lp-card grid gap-10 p-7 sm:p-9 lg:grid-cols-12 lg:items-center" data-tone="sky">
+                <span className="lp-card-num lp-mono text-[11px] font-medium">03</span>
+                <div className="lg:col-span-5">
+                  <h3 className="lp-display text-[1.9rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[2.2rem]">
+                    Acompañamiento con rastro
+                  </h3>
+                  <p className="lp-pretty mt-3 max-w-md text-base leading-relaxed opacity-80">
+                    Estados, notas y comunicación junto al expediente: el cliente entiende; el abogado no persigue piezas sueltas.
+                  </p>
+                </div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center lg:col-span-7" aria-hidden="true">
+                  {['Revisión', 'Observaciones', 'Trámite en curso'].map((state, i) => (
+                    <div key={state} className="contents">
+                      {i > 0 && <span className="lp-trail hidden h-px flex-1 sm:block" />}
+                      <span
+                        className={[
+                          'lp-mono inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-[12px] font-medium',
+                          i === 2
+                            ? 'bg-[var(--lp-sky-ink)] text-[var(--lp-sky)]'
+                            : 'border-[1.5px] border-[var(--lp-sky-ink)]/40',
+                        ].join(' ')}
+                      >
+                        {i === 2 && <span className="lp-pulse h-1.5 w-1.5 rounded-full bg-current" />}
+                        {state}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </article>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* AI documents — product truth showcase */}
-      <section className="landing-ai-band relative overflow-hidden px-5 py-20 sm:px-8 sm:py-28">
-        <div className="landing-ai-mesh absolute inset-0" aria-hidden="true" />
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          <div data-reveal data-reveal-style="left">
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-white text-balance sm:text-4xl">
-              La IA revisa el documento. El abogado decide el caso.
-            </h2>
-            <p className="mt-5 text-lg leading-relaxed text-white/75">
-              Al subir un PDF, el sistema analiza legibilidad, formato y validez legal.
-              Ves el estado en tu panel — <em className="not-italic text-[var(--landing-mint)]">Analizando</em>,{' '}
-              <em className="not-italic text-[var(--landing-mint)]">Correcto</em> o revisión manual —
-              y el equipo legal abre el visor con <strong className="font-semibold text-white">Insights de IA</strong> y nivel de confianza.
-            </p>
-            <p className="mt-4 text-base leading-relaxed text-white/60">
-              No sustituye el dictamen: acelera lo mecánico para que el tiempo humano vaya a lo que importa.
-            </p>
-          </div>
-          <div data-reveal className="landing-reveal">
-            <DemoInsightsPanel />
-            <p className="mt-3 text-center text-xs text-white/45">
-              Vista ilustrativa basada en el visor real del expediente
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Client story */}
-      <section className="relative px-5 py-20 sm:px-8 sm:py-28">
-        <div className="mx-auto max-w-6xl">
-          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-start">
-            <div data-reveal className="lg:sticky lg:top-28">
-              <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--landing-ink)] text-balance sm:text-4xl">
-                Para ti: claridad sin burocracia fría
+      {/* AI — ink panel on the desk */}
+      <section className="relative px-3 sm:px-5">
+        <div className={`${CONTAINER} lp-panel max-w-[1300px] px-5 py-20 sm:px-12 sm:py-24 lg:px-16`}>
+          <div className="relative z-10 grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
+            <div className="lg:col-span-6" data-reveal>
+              <h2 className="lp-display text-[clamp(2.3rem,4.6vw,3.75rem)] leading-[0.98]">
+                La IA revisa el documento.{' '}
+                <span className="lp-serif font-normal tracking-[-0.01em]">El abogado decide el caso.</span>
               </h2>
-              <p className="mt-4 text-lg leading-relaxed text-[var(--landing-ink-soft)]">
+              <p className="lp-panel-soft lp-pretty mt-7 max-w-xl text-lg leading-relaxed">
+                Al subir un PDF, el sistema analiza legibilidad, formato y validez legal.
+                Ves el estado en tu panel — <em className="lp-hl not-italic">Analizando</em>,{' '}
+                <em className="lp-hl not-italic">Correcto</em> o revisión manual —
+                y el equipo legal abre el visor con{' '}
+                <strong className="font-semibold text-[var(--lp-panel-fg)]">Insights de IA</strong> y nivel de confianza.
+              </p>
+              <p className="lp-panel-soft mt-5 max-w-xl border-l-2 border-[var(--lp-stamp)] pl-4 text-base leading-relaxed">
+                No sustituye el dictamen: acelera lo mecánico para que el tiempo humano vaya a lo que importa.
+              </p>
+            </div>
+            <div className="lg:col-span-6" data-reveal style={{ ['--d' as string]: '120ms' }}>
+              <DemoInsightsPanel />
+              <p className="lp-mono lp-panel-soft mt-6 text-center text-[11px] opacity-70">
+                Vista ilustrativa basada en el visor real del expediente
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Client story — ruled list */}
+      <section className="relative px-5 py-24 sm:px-8 sm:py-32">
+        <div className={`${CONTAINER} grid gap-14 lg:grid-cols-12 lg:gap-10`}>
+          <div className="lg:col-span-5" data-reveal>
+            <div className="lg:sticky lg:top-28">
+              <h2 className="lp-display text-[clamp(2.4rem,5vw,4rem)] leading-[0.95]">
+                Para ti: claridad{' '}
+                <span className="lp-serif font-normal tracking-[-0.01em]">sin burocracia fría</span>
+              </h2>
+              <p className="lp-soft lp-pretty mt-6 max-w-md text-lg leading-relaxed">
                 La interfaz habla claro. Tú avanzas; el sistema te dice qué falta y qué ya está listo.
               </p>
-              <div className="mt-8">
+              <div className="mt-9">
                 <CtaLink />
               </div>
             </div>
-            <div className="space-y-6">
-              {[
-                {
-                  title: 'Sabes por dónde vas',
-                  body: 'Solicitud guiada: datos, situación en España y antecedentes, sin adivinar el siguiente paso.',
-                  tone: 'teal',
-                },
-                {
-                  title: 'Tu familia en el mismo expediente',
-                  body: 'Si aplica, añades a quienes forman parte del trámite sin abrir otra carpeta paralela.',
-                  tone: 'amber',
-                },
-                {
-                  title: 'El estado deja de ser un rumor',
-                  body: 'Revisión, observaciones o trámite en curso — visibles en tu panel, en español claro.',
-                  tone: 'sky',
-                },
-              ].map((item, i) => (
-                <article
-                  key={item.title}
-                  data-reveal
-                  className="landing-reveal landing-story-tile"
-                  data-tone={item.tone}
-                  style={{ ['--reveal-delay' as string]: `${i * 70}ms` }}
-                >
-                  <h3 className="font-display text-xl font-semibold tracking-tight text-[var(--landing-ink)]">
+          </div>
+
+          <ol className="lp-list lg:col-span-7 lg:col-start-6">
+            {CLIENT_POINTS.map((item, i) => (
+              <li
+                key={item.title}
+                data-reveal
+                className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 px-2 py-9 sm:grid-cols-[4rem_1fr_auto] sm:px-4"
+                style={{ ['--d' as string]: `${i * 80}ms` }}
+              >
+                <span className="lp-mono lp-soft pt-2 text-sm">0{i + 1}</span>
+                <div>
+                  <h3 className="lp-display text-[1.75rem] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-[2rem]">
                     {item.title}
                   </h3>
-                  <p className="mt-2 text-base leading-relaxed text-[var(--landing-ink-soft)]">
-                    {item.body}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </div>
+                  <p className="lp-soft lp-pretty mt-3 max-w-lg text-base leading-relaxed sm:text-lg">{item.body}</p>
+                </div>
+                <span className="lp-dot hidden h-4 w-4 sm:mt-3 sm:block" data-tone={item.tone} aria-hidden="true" />
+              </li>
+            ))}
+          </ol>
         </div>
       </section>
 
-      {/* Lawyer */}
-      <section className="landing-lawyer-band relative overflow-hidden px-5 py-20 sm:px-8 sm:py-28">
-        <div className="landing-lawyer-mesh absolute inset-0" aria-hidden="true" />
-        <div className="relative z-10 mx-auto max-w-6xl">
-          <div className="max-w-2xl" data-reveal>
-            <h2 className="font-display text-3xl font-semibold tracking-tight text-white text-balance sm:text-4xl">
-              Para el equipo legal: tiempo que vuelve al caso
+      {/* Lawyer — index cards on the desk */}
+      <section className="relative bg-[var(--lp-paper-2)] px-5 py-24 sm:px-8 sm:py-32">
+        <div className={CONTAINER}>
+          <div className="max-w-3xl" data-reveal>
+            <h2 className="lp-display text-[clamp(2.4rem,5vw,4rem)] leading-[0.95]">
+              Para el equipo legal:{' '}
+              <span className="lp-serif font-normal tracking-[-0.01em]">tiempo que vuelve al caso</span>
             </h2>
-            <p className="mt-4 text-lg leading-relaxed text-white/75">
+            <p className="lp-soft lp-pretty mt-6 max-w-2xl text-lg leading-relaxed">
               Cuando el cliente llega con solicitud, familia y documentos ya filtrados por validación,
               el abogado deja de perseguir PDFs por WhatsApp y se concentra en revisar, orientar y comunicar.
             </p>
           </div>
-          <ul className="mt-14 grid gap-5 md:grid-cols-3">
-            {[
-              {
-                title: 'Menos ida y vuelta',
-                body: 'La información llega ordenada: un expediente, no una bandeja caótica.',
-              },
-              {
-                title: 'Revisión con contexto',
-                body: 'Visor PDF, confianza IA y estado del caso en el mismo lugar de trabajo.',
-              },
-              {
-                title: 'Comunicación con rastro',
-                body: 'Plantillas y mensajes junto al expediente, visibles para el seguimiento del cliente.',
-              },
-            ].map((b, i) => (
-              <li
-                key={b.title}
-                data-reveal
-                className="landing-reveal rounded-xl border border-white/15 bg-white/5 p-6 backdrop-blur-sm"
-                style={{ ['--reveal-delay' as string]: `${i * 70}ms` }}
-              >
-                <h3 className="font-display text-lg font-semibold text-white sm:text-xl">{b.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/70 sm:text-base">{b.body}</p>
+
+          <ul className="mt-16 grid gap-6 md:mt-20 md:grid-cols-3 md:gap-8">
+            {LAWYER_NOTES.map((note, i) => (
+              <li key={note.title} data-reveal style={{ ['--d' as string]: `${i * 100}ms` }}>
+                <article
+                  className="lp-note h-full px-6 pb-8 pt-5"
+                  style={{ ['--r' as string]: note.rotate, ['--y' as string]: note.offset }}
+                >
+                  <h3 className="lp-display flex h-[2.6rem] items-center text-[1.35rem] font-semibold tracking-[-0.03em]">
+                    {note.title}
+                  </h3>
+                  <p className="lp-soft mt-4 text-base leading-[1.6rem]">{note.body}</p>
+                </article>
               </li>
             ))}
           </ul>
@@ -339,41 +433,45 @@ export const LandingPage = () => {
       <CaminoJourney />
 
       {/* Close */}
-      <section className="landing-close relative overflow-hidden px-5 py-24 sm:px-8 sm:py-32">
-        <div className="landing-close-mesh absolute inset-0" aria-hidden="true" />
-        <div className="relative z-10 mx-auto max-w-3xl text-center" data-reveal>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-white text-balance sm:text-4xl lg:text-5xl">
-            Empieza tu trámite cuando estés listo
-          </h2>
-          <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-white/78">
-            Abre tu cuenta, completa tu solicitud y deja que la validación y el equipo legal
-            acompañen el resto del camino.
-          </p>
-          <div className="mt-10 flex justify-center">
-            <CtaLink light />
+      <section className="relative px-5 pb-28 sm:px-8 sm:pb-36">
+        <div className={`${CONTAINER} border-t border-[var(--lp-line)] pt-20 sm:pt-28`}>
+          <div className="grid items-end gap-12 lg:grid-cols-12" data-reveal>
+            <div className="lg:col-span-9">
+              <h2 className="lp-display text-[clamp(3rem,8.5vw,7.5rem)] leading-[0.88] tracking-[-0.05em]">
+                Empieza tu trámite{' '}
+                <span className="lp-serif font-normal tracking-[-0.02em]">cuando estés listo</span>
+              </h2>
+              <p className="lp-soft lp-pretty mt-8 max-w-xl text-lg leading-relaxed">
+                Abre tu cuenta, completa tu solicitud y deja que la validación y el equipo legal
+                acompañen el resto del camino.
+              </p>
+              <div className="mt-10">
+                <CtaLink />
+              </div>
+            </div>
+            <div className="hidden justify-self-end lg:col-span-3 lg:block" aria-hidden="true">
+              <div className="lp-orbit h-44 w-44">
+                <svg className="lp-orbit-text" viewBox="0 0 200 200">
+                  <defs>
+                    <path id="lp-orbit-path" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />
+                  </defs>
+                  <text className="lp-mono" fill="currentColor" fontSize="14.5" letterSpacing="3" textLength="462" lengthAdjust="spacing">
+                    <textPath href="#lp-orbit-path">100% DIGITAL · ACOMPAÑAMIENTO LEGAL ·</textPath>
+                  </text>
+                </svg>
+                <ArrowIcon className="h-9 w-9 -rotate-45" />
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-[var(--landing-line)] bg-[var(--landing-cream)] px-5 py-8 sm:px-8">
-        <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="px-5 pb-10 sm:px-8">
+        <div className={`${CONTAINER} flex flex-col gap-4 border-t border-[var(--lp-line)] pt-8 sm:flex-row sm:items-center sm:justify-between`}>
           <BrandLogo size="sm" />
-          <p className="text-sm text-[var(--landing-ink-soft)]">
-            © 2026 Platform Migratory. Todos los derechos reservados.
-          </p>
+          <p className="lp-mono lp-soft text-xs">© 2026 Platform Migratory. Todos los derechos reservados.</p>
         </div>
       </footer>
     </main>
   );
 };
-
-function cnLayer(accent: 'teal' | 'amber' | 'sky') {
-  return [
-    'landing-reveal landing-layer-card rounded-2xl border p-6 sm:p-7',
-    accent === 'teal' && 'landing-layer-teal',
-    accent === 'amber' && 'landing-layer-amber',
-    accent === 'sky' && 'landing-layer-sky',
-  ]
-    .filter(Boolean)
-    .join(' ');
-}

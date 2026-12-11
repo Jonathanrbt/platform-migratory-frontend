@@ -1,73 +1,77 @@
 import { cn } from '../../utils/cn';
 
+const ROWS = [
+  { title: 'Solicitud', body: 'Datos, situación y antecedentes' },
+  { title: 'Grupo familiar', body: 'Integrantes del trámite' },
+  { title: 'Documentos', body: 'Expediente reunido' },
+] as const;
+
 /**
- * Hero-only scene: an expediente assembling into lawyer review —
- * distinct from the AI document validation panel further down.
+ * Hero-only object: a manila case file on the desk, its sheets ticked off
+ * and stamped by the legal team. Purely decorative.
  */
 export const HeroExpedienteScene = ({ className }: { className?: string }) => {
   return (
-    <div className={cn('landing-expediente relative', className)} aria-hidden="true">
-      <div className="landing-desk absolute inset-0 rounded-2xl" />
-      <div className="landing-desk-glow pointer-events-none absolute -right-6 -top-8 h-40 w-40 rounded-full" />
+    <div className={cn('lp-desk', className)} aria-hidden="true">
+      <div className="lp-sheet-back" />
 
-      <div className="relative z-10 px-3 pb-2 pt-4 sm:px-5 sm:pt-6">
-        <div className="landing-folder relative mx-auto max-w-[340px]">
-          <div className="landing-folder-tab absolute -top-3 left-6 h-7 w-24 rounded-t-md bg-[var(--landing-amber)]/90" />
-          <div className="landing-folder-body relative overflow-hidden rounded-xl border border-[var(--landing-line)] bg-[color-mix(in_srgb,var(--landing-cream)_40%,#fff)] shadow-xl dark:bg-[#1A1F27]">
-            <div className="border-b border-[var(--landing-line)] px-4 py-3">
-              <p className="font-display text-sm font-semibold tracking-tight text-[var(--landing-ink)]">
-                Expediente · Regularización 2026
-              </p>
-              <p className="mt-0.5 text-[11px] text-[var(--landing-ink-soft)]">
-                Cliente · en acompañamiento legal
-              </p>
-            </div>
-
-            <ul className="relative space-y-2.5 px-4 py-4">
-              <li className="landing-sheet landing-sheet-1 flex items-center gap-3 rounded-lg border border-[var(--landing-line)] bg-surface px-3 py-2.5 shadow-sm">
-                <span className="landing-sheet-mark h-2 w-2 shrink-0 rounded-full bg-[var(--landing-teal)]" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-foreground">Solicitud</p>
-                  <p className="text-[11px] text-muted">Datos, situación y antecedentes</p>
-                </div>
-                <span className="landing-sheet-check text-[10px] font-medium text-success">Lista</span>
-              </li>
-              <li className="landing-sheet landing-sheet-2 flex items-center gap-3 rounded-lg border border-[var(--landing-line)] bg-surface px-3 py-2.5 shadow-sm">
-                <span className="landing-sheet-mark h-2 w-2 shrink-0 rounded-full bg-[var(--landing-sky)]" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-foreground">Grupo familiar</p>
-                  <p className="text-[11px] text-muted">Integrantes del trámite</p>
-                </div>
-                <span className="landing-sheet-check text-[10px] font-medium text-success">Lista</span>
-              </li>
-              <li className="landing-sheet landing-sheet-3 flex items-center gap-3 rounded-lg border border-[var(--landing-line)] bg-surface px-3 py-2.5 shadow-sm">
-                <span className="landing-sheet-mark h-2 w-2 shrink-0 rounded-full bg-[var(--landing-amber)]" />
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-foreground">Documentos</p>
-                  <p className="text-[11px] text-muted">Expediente reunido</p>
-                </div>
-                <span className="landing-sheet-check text-[10px] font-medium text-success">Lista</span>
-              </li>
-            </ul>
-
-            <div className="landing-status-ribbon mx-4 mb-4 flex items-center gap-2 rounded-md bg-primary/10 px-3 py-2">
-              <span className="landing-status-dot h-1.5 w-1.5 rounded-full bg-primary" />
-              <p className="text-xs font-medium text-primary">En revisión por abogado</p>
-            </div>
-          </div>
+      <div className="lp-folder">
+        <div className="lp-folder-tab lp-mono text-[11px] font-medium uppercase tracking-[0.14em]">
+          Expediente
         </div>
 
-        <div className="landing-seal pointer-events-none absolute -right-1 bottom-6 sm:right-2 sm:bottom-8">
-          <div className="landing-seal-ring flex h-[88px] w-[88px] items-center justify-center rounded-full border-[3px] border-[var(--landing-coral)]/80 bg-[color-mix(in_srgb,var(--landing-cream)_70%,#fff)] shadow-lg dark:bg-[#243040]">
-            <div className="text-center">
-              <p className="font-display text-[10px] font-bold uppercase tracking-[0.12em] text-[var(--landing-coral)]">
-                Revisado
-              </p>
-              <p className="mt-0.5 text-[9px] font-medium text-[var(--landing-ink-soft)]">
-                Equipo legal
-              </p>
-            </div>
+        <div className="lp-folder-body flex flex-col gap-4 pb-7">
+          <div className="lp-paper px-5 pb-2 pt-4">
+            <p className="lp-display text-[1.15rem] font-semibold leading-tight tracking-[-0.02em]">
+              Expediente · Regularización 2026
+            </p>
+            <p className="lp-mono lp-soft mt-1 text-[11px]">Cliente · en acompañamiento legal</p>
+
+            <ul className="mt-3">
+              {ROWS.map((row, i) => (
+                <li key={row.title} className="lp-row flex items-center gap-3 py-3">
+                  <span className="lp-tick h-5 w-5 shrink-0">
+                    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none">
+                      <path
+                        d="M3 8.5l3 3 7-7.5"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        style={{ ['--d' as string]: `${700 + i * 260}ms` }}
+                      />
+                    </svg>
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold leading-tight">{row.title}</p>
+                    <p className="lp-soft text-xs">{row.body}</p>
+                  </div>
+                  <span className="lp-mono lp-ok text-[11px] font-medium">Lista</span>
+                </li>
+              ))}
+            </ul>
           </div>
+
+          <div className="lp-sticky ml-4 flex w-fit items-center gap-2 rounded-[3px] px-3.5 py-2.5">
+            <span className="lp-pulse h-1.5 w-1.5 rounded-full bg-current" />
+            <p className="text-[13px] font-semibold">En revisión por abogado</p>
+          </div>
+        </div>
+      </div>
+
+      <svg className="lp-clip" viewBox="0 0 24 64" fill="none">
+        <path
+          d="M8 22V10a4 4 0 0 1 8 0v40a7 7 0 0 1-14 0V16"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      <div className="lp-stamp">
+        <div className="text-center">
+          <p className="lp-display text-[1.05rem] font-extrabold uppercase tracking-[0.1em]">Revisado</p>
+          <p className="lp-mono mt-0.5 text-[10px] font-medium uppercase tracking-[0.16em]">Equipo legal</p>
         </div>
       </div>
     </div>

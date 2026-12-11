@@ -41,15 +41,19 @@ Do **not** use raw Tailwind `blue-*` for brand meaning — use `primary` and opa
 - Tables: shared header/row rhythm (`text-xs uppercase text-muted`, `px-6 py-3/4`)
 
 ## Brand mark
-- Monogram **PM** in ink primary field; wordmark **Platform Migratory** in display/sans
-- No emoji logo; same mark in auth, sidebar, favicon, OG
+- **Symbol:** a case file whose route rises to its destination — the stamp-red dot. Story: *your file moves forward*. Avoids sector clichés (globe, plane, passport).
+- **Wordmark:** **Platform** in Bricolage Grotesque Bold (tracking −4%) + ***Migratory*** in Instrument Serif Italic (110%). Always the full name.
+- **Colours** (`brand-ink` `#15233A`, `brand-paper` `#F2EBDF`, `brand-stamp` `#C0462C`): ink symbol on light, paper symbol on dark; the dot stays stamp red in both. The route is a true knockout, so the symbol works on any background.
+- **Assets** (`public/brand/`, outlined text, no font dependency): `logo.svg` / `logo-dark.svg` (horizontal, primary), `logo-stacked*.svg`, `mark.svg` / `mark-dark.svg`, `mark-mono.svg` (single colour: the dot is knocked out too). `public/favicon.svg` is a bolder variant that switches colour with the browser theme; `apple-touch-icon.png` and `og-image.jpg` are rendered from the same mark.
+- **In code:** `BrandLogo` (lockup) and `BrandMark` (symbol, `currentColor`) in `src/components/common/`. `BrandMark` geometry mirrors the SVG files: change both together.
+- **Rules:** clear space = the height of the folder tab on every side; minimum size 16 px for the symbol, 96 px wide for the horizontal logo; don't recolour the dot, stretch, rotate (except the playful inline use in the landing headline), outline or add effects; don't set the wordmark in other fonts.
 
 ## Motion
 - Subtle only: fade/opacity, 150–200ms ease; no bounce/elastic
 - Avoid dead `animate-in` utility classes unless a real animation plugin is present
 
 ## Surfaces by area
-- **Landing (`/`):** Persuade exception surface — expanded palette (ink + teal + amber + sky mesh), product miniatures (DocumentCard / Insights de IA), full scroll story; single CTA **Hacer trámite**; no vanity metrics; motion via `landing-animate`. App/auth keep the restrained token set.
+- **Landing (`/`):** Persuade exception surface, "the case file on the desk" — warm paper canvas, brand ink, one stamp-red accent and folder tints (sage / butter / sky) as tabbed bento cards; tactile objects (manila folder, rubber stamp, index cards) instead of gradient meshes or dark full-bleed bands. Type: Bricolage Grotesque display + Instrument Serif italic accent words + IBM Plex Mono labels, body in Source Sans 3. Styles live in `src/pages/landing/landing.css` (`lp-*`, Tailwind `components` layer); single CTA **Hacer trámite**; no vanity metrics; scroll reveals via `lp-animate` / `lp-in`, disabled under reduced motion. App/auth keep the restrained token set.
 - **Auth:** warm gradient ink panel (not flat neon blue); calm form column on `background`; login links back to landing
 - **App shell:** `surface` sidebar/header, `background` main
 - **Cliente:** welcoming but adult (no decorative emoji in headings); WhatsApp FAB here, not on landing

@@ -1,4 +1,3 @@
-import { useLayoutEffect, useRef } from 'react';
 import { cn } from '../../utils/cn';
 
 const STOPS = [
@@ -11,13 +10,13 @@ const STOPS = [
   {
     title: 'Completas tu solicitud',
     body: 'Datos, situación en España y antecedentes — guiados, sin adivinar el siguiente paso.',
-    tone: 'teal' as const,
+    tone: 'sage' as const,
     vignette: 'form' as const,
   },
   {
     title: 'Subes y validas documentos',
     body: 'Reúnes lo necesario. El sistema valida; tú corriges si hace falta.',
-    tone: 'amber' as const,
+    tone: 'butter' as const,
     vignette: 'docs' as const,
   },
   {
@@ -68,157 +67,61 @@ function Vignette({ kind }: { kind: (typeof STOPS)[number]['vignette'] }) {
     <svg viewBox="0 0 80 80" className="h-full w-full" fill="none" aria-hidden="true">
       <circle cx="40" cy="40" r="10" fill="currentColor" opacity="0.25" />
       <circle cx="40" cy="40" r="5" fill="currentColor" />
-      <circle cx="40" cy="40" r="18" stroke="currentColor" strokeWidth="2" opacity="0.5" className="landing-camino-ring" />
-      <circle cx="40" cy="40" r="26" stroke="currentColor" strokeWidth="1.5" opacity="0.3" className="landing-camino-ring landing-camino-ring-b" />
+      <circle cx="40" cy="40" r="18" stroke="currentColor" strokeWidth="2" opacity="0.5" className="lp-ring" />
+      <circle cx="40" cy="40" r="26" stroke="currentColor" strokeWidth="1.5" opacity="0.3" />
     </svg>
   );
 }
 
 export const CaminoJourney = ({ className }: { className?: string }) => {
-  const rootRef = useRef<HTMLElement | null>(null);
-
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) {
-      root.classList.add('landing-camino-ready');
-      root.querySelectorAll('[data-camino-stop]').forEach((el) => {
-        el.classList.add('landing-camino-stop-active');
-      });
-      root.classList.add('landing-camino-path-drawn');
-      return;
-    }
-
-    const stops = [...root.querySelectorAll<HTMLElement>('[data-camino-stop]')];
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const el = entry.target as HTMLElement;
-          el.classList.add('landing-camino-stop-active');
-          const idx = Number(el.dataset.caminoStop);
-          root.style.setProperty('--camino-progress', String((idx + 1) / stops.length));
-          if (idx === stops.length - 1) {
-            root.classList.add('landing-camino-path-drawn');
-          }
-          observer.unobserve(el);
-        });
-      },
-      { threshold: 0.35, rootMargin: '0px 0px -8% 0px' }
-    );
-
-    const sectionObserver = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          root.classList.add('landing-camino-ready');
-          sectionObserver.disconnect();
-        }
-      },
-      { threshold: 0.15 }
-    );
-
-    sectionObserver.observe(root);
-    stops.forEach((s) => observer.observe(s));
-
-    return () => {
-      observer.disconnect();
-      sectionObserver.disconnect();
-    };
-  }, []);
-
   return (
-    <section
-      ref={rootRef}
-      className={cn('landing-camino relative overflow-hidden px-5 py-20 sm:px-8 sm:py-28', className)}
-      style={{ ['--camino-progress' as string]: '0' }}
-    >
-      <div className="landing-camino-atmosphere pointer-events-none absolute inset-0" aria-hidden="true" />
-
-      <div className="relative z-10 mx-auto max-w-6xl">
-        <div className="max-w-2xl" data-reveal>
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-[var(--landing-ink)] text-balance sm:text-4xl">
-            Así se cuenta tu camino
+    <section className={cn('relative px-5 py-24 sm:px-8 sm:py-32', className)}>
+      <div className="mx-auto max-w-[1240px]">
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-end" data-reveal>
+          <h2 className="lp-display text-[clamp(2.4rem,5.5vw,4.25rem)] leading-[0.95] lg:col-span-7">
+            Así se cuenta <span className="lp-serif font-normal tracking-[-0.01em]">tu camino</span>
           </h2>
-          <p className="mt-4 text-lg leading-relaxed text-[var(--landing-ink-soft)]">
+          <p className="lp-soft lp-pretty max-w-md text-lg leading-relaxed lg:col-span-5 lg:justify-self-end">
             Un trayecto con paradas reales — de abrir la cuenta a seguir el estado —
             sin atajos inventados ni promesas de resultado.
           </p>
         </div>
 
-        <div className="landing-camino-board relative mt-16 md:mt-20">
-          {/* Route SVG — desktop zigzag; mobile vertical connector drawn via CSS */}
-          <svg
-            className="landing-camino-route pointer-events-none absolute inset-0 hidden h-full w-full md:block"
-            viewBox="0 0 1000 640"
-            preserveAspectRatio="none"
+        <ol className="relative mt-16 grid gap-10 md:mt-24 md:grid-cols-4 md:gap-6">
+          <span
+            className="lp-route-line pointer-events-none absolute left-[2.25rem] right-[12%] top-[2.25rem] hidden h-px md:block"
             aria-hidden="true"
-          >
-            <path
-              className="landing-camino-route-track"
-              d="M180 130 C 380 110, 620 150, 820 200
-                 C 720 280, 480 340, 220 420
-                 C 420 460, 640 480, 820 530"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <path
-              className="landing-camino-route-draw"
-              d="M180 130 C 380 110, 620 150, 820 200
-                 C 720 280, 480 340, 220 420
-                 C 420 460, 640 480, 820 530"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="3"
-              strokeLinecap="round"
-            />
-          </svg>
+          />
+          <span
+            className="lp-route-line-v pointer-events-none absolute bottom-10 left-[2.25rem] top-4 w-px md:hidden"
+            aria-hidden="true"
+          />
 
-          <ol className="landing-camino-stops relative grid gap-8 md:grid-cols-2 md:gap-x-16 md:gap-y-20">
-            {STOPS.map((stop, i) => (
-              <li
-                key={stop.title}
-                data-camino-stop={i}
-                className={cn(
-                  'landing-camino-stop relative',
-                  i % 2 === 1 && 'md:translate-y-16',
-                  i === 2 && 'md:translate-y-8',
-                  i === 3 && 'md:translate-y-24'
-                )}
+          {STOPS.map((stop, i) => (
+            <li
+              key={stop.title}
+              data-reveal
+              className="relative flex gap-5 md:flex-col md:gap-6"
+              style={{ ['--d' as string]: `${i * 110}ms` }}
+            >
+              <div
+                className="lp-stop-vignette relative z-10 grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-2xl p-3.5"
+                data-tone={stop.tone}
               >
-                <article
-                  className={cn(
-                    'landing-camino-card relative overflow-hidden rounded-2xl border p-5 sm:p-6',
-                    `landing-camino-card-${stop.tone}`
-                  )}
-                >
-                  <div className="flex items-start gap-4">
-                    <div
-                      className={cn(
-                        'landing-camino-vignette flex h-16 w-16 shrink-0 items-center justify-center rounded-xl sm:h-[4.5rem] sm:w-[4.5rem]',
-                        `landing-camino-vignette-${stop.tone}`
-                      )}
-                    >
-                      <Vignette kind={stop.vignette} />
-                    </div>
-                    <div className="min-w-0 flex-1 pt-0.5">
-                      <h3 className="font-display text-xl font-semibold tracking-tight sm:text-2xl">
-                        {stop.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed sm:text-base">
-                        {stop.body}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="landing-camino-card-sheen pointer-events-none absolute inset-0" />
-                </article>
-              </li>
-            ))}
-          </ol>
-        </div>
+                <Vignette kind={stop.vignette} />
+                <span className="lp-stop-badge lp-mono absolute -right-2 -top-2 h-7 w-7 text-[11px] font-medium">
+                  {i + 1}
+                </span>
+              </div>
+              <div className="min-w-0 pt-1 md:pr-4">
+                <h3 className="lp-display text-[1.45rem] font-semibold leading-[1.1] tracking-[-0.03em]">
+                  {stop.title}
+                </h3>
+                <p className="lp-soft lp-pretty mt-2.5 text-base leading-relaxed">{stop.body}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
     </section>
   );

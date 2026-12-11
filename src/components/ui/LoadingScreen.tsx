@@ -1,4 +1,5 @@
 import { cn } from '../../utils/cn';
+import { BrandMark } from '../common/BrandMark';
 
 interface LoadingScreenProps {
   message?: string;
@@ -24,15 +25,7 @@ export const LoadingScreen = ({
       aria-live="polite"
       aria-busy="true"
     >
-      <div className="relative flex h-12 w-12 items-center justify-center">
-        <span
-          className="absolute inset-0 rounded-[12px] bg-primary/15 animate-pulse"
-          aria-hidden="true"
-        />
-        <span className="relative flex h-12 w-12 items-center justify-center rounded-[12px] bg-brand font-display text-sm font-bold tracking-tight text-white shadow-sm">
-          PM
-        </span>
-      </div>
+      <BrandMark className="h-12 w-12 animate-pulse text-brand-ink dark:text-brand-paper" />
 
       <div className="w-44 h-1 rounded-full bg-border overflow-hidden">
         <div className="h-full w-2/5 rounded-full bg-primary loading-bar" />
